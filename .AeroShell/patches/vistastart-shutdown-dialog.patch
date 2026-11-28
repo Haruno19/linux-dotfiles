@@ -1,0 +1,20 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
+index d13712f4..d36d6432 100755
+--- a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
+@@ -1198,8 +1198,13 @@ PlasmaCore.Dialog {
+ 				height: 24
+ 
+ 				onClicked: {
+-					if((!Plasmoid.configuration.disableSleep && sleepIndex !== -1) || (Plasmoid.configuration.disableSleep && shutdownIndex !== -1))
+-						filteredMenuItemsModel.trigger(Plasmoid.configuration.disableSleep ? shutdownIndex : sleepIndex)
++					// AeroShell: in shutdown mode, open the Vista "Shut Down Windows" dialog
++					// (~/.AeroShell/shutdown-dialog.sh) instead of shutting down right away.
++					// Without the script, fall back to Plasma's own shutdown prompt.
++					if(Plasmoid.configuration.disableSleep)
++						executable.exec("\"$HOME/.AeroShell/shutdown-dialog.sh\" || qdbus6 org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptShutDown")
++					else if(sleepIndex !== -1)
++						filteredMenuItemsModel.trigger(sleepIndex)
+ 
+ 					root.visible = false;
+ 				}

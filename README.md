@@ -94,6 +94,7 @@ All in `~/.AeroShell` (scripts tracked here, the source clone is not):
 | --- | --- |
 | `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held: lifts the hold for one upgrade and rebuilds the **VTP version you have now** against them (no new VTP code). New VTP commits are never installed on their own: they show up as a changelog in a yellow "VISTATHEMEPLASMA UPDATE AVAILABLE" box, and are only pulled and built if you type `update` (Enter keeps your version). A new Plasma minor version (e.g. 6.9) needs VTP's branch for it, so it asks the same way and otherwise keeps Plasma held. `--vtp` only checks VTP for updates; `--rebuild` rebuilds your current version. `AERO_JOBS=8` limits build jobs (default: all threads). Keeps a custom login-screen wallpaper, which VTP's install would otherwise reset. |
 | `fix-libplasma.sh` | Points `libPlasma.so.8` back at the VTP build after `ldconfig` re-points it at the stock one (breaks the start menu). `update.sh` runs it after each rebuild. |
+| `shutdown-dialog.sh` | Vista's "Shut Down Windows" dialog (`shutdown-dialog/ShutdownDialog.qml`): Switch user, Log off, Lock, Restart, Sleep, Hibernate, Shut down. The start menu's power button opens it (see the patches below). `--dry-run` only prints the choice. A `kwinrulesrc` rule keeps it centered and on top. |
 | `orb-fix.sh` | Puts the floating start orb back on the taskbar by hand (the KWin script below does it automatically). |
 | `rollback.sh` | `snapshot` / `restore` of the Plasma look from before VTP. |
 | `uninstall.sh` | Removes VTP, reinstalls stock `libplasma`, removes the hold and the extras. |
@@ -113,13 +114,24 @@ everything during the animation, and this effect gives the orb the same treatmen
 
 `.AeroShell/patches/*.patch` are small changes to VTP's own source. `update.sh` applies
 them right before each build and reverts them afterwards, so `git pull` stays clean. A
-patch that no longer applies is skipped with a warning. Current patches:
+patch that no longer applies is skipped with a warning. To put one on the installed theme
+without a rebuild: `cd /usr/share && sudo git apply ~/.AeroShell/patches/<name>.patch`
+(the SDDM one: `cd /usr/share/sddm/themes/vista-theme-mod && sudo git apply -p4 ...`).
+Current patches:
 
 - `white-desktop-selection.patch`: draws the desktop's drag-selection box in white
   instead of Kvantum's blue highlight.
 - `black-login-buttons.patch`: black glass for the login screen's arrow button and
   Switch User / Accessibility / Dismiss buttons, matching the black taskbar. The power
   button stays Vista red. It is a binary patch, applied with `git apply`.
+- `black-ctrl-alt-del-buttons.patch`: the same black glass for the Ctrl+Alt+Del screen's
+  Cancel and Accessibility buttons (`button.svg` in the shell and the authuiVista global
+  theme, recolored to grayscale).
+- `vistastart-shutdown-dialog.patch`: when the start menu's power button is set to shut
+  down (`disableSleep=true`), it opens `~/.AeroShell/shutdown-dialog.sh` instead of
+  shutting down at once. If the script is missing it falls back to Plasma's shutdown
+  prompt. In sleep mode the button still sleeps, and the arrow menu's entries still act
+  at once (as in Vista).
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
 
