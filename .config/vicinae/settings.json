@@ -13,13 +13,13 @@
    "font": {
       "rendering": "native",
       "normal": {
-         "family": "Sans Serif",
+         "family": "Segoe UI Variable Static Display",
          "size": 10
       }
    },
    "theme": {
       "light": {
-         "name": "elementary-dark"
+         "name": "zenwritten-dark"
       },
       "dark": {
          "name": "elementary-dark",

@@ -23,7 +23,7 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=691
+popupHeight=465
 popupWidth=411
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
@@ -50,7 +50,7 @@ DialogWidth=720
 [Containments][2][Applets][4][Configuration][General]
 extraPadding=true
 hoverFadeAnim=true
-launcherUrls=file:///home/haru/.local/share/applications/helium.desktop,file:///usr/share/applications/org.kde.dolphin.desktop,file:///home/haru/.local/share/applications/dev.zed.Zed.desktop,file:///home/haru/.local/share/applications/com.mitchellh.ghostty.desktop
+launcherUrls=file:///usr/share/applications/zen.desktop,file:///usr/share/applications/org.kde.dolphin.desktop,file:///home/haru/.local/share/applications/dev.zed.Zed.desktop,file:///home/haru/.local/share/applications/com.mitchellh.ghostty.desktop
 
 [Containments][2][Applets][5]
 immutability=1
@@ -75,8 +75,8 @@ immutability=1
 lastScreen=0
 location=0
 plugin=io.gitgud.catpswin56.systemtray
-popupHeight=0
-popupWidth=0
+popupHeight=304
+popupWidth=304
 wallpaperplugin=org.kde.image
 
 [Containments][2][Applets][7][Applets][10]
