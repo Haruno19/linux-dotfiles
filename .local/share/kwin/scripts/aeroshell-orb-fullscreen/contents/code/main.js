@@ -1,6 +1,15 @@
-// VistaStart's floating orb is a tooltip-type window, which KWin stacks above
-// everything, fullscreen games included. Make it invisible (it already ignores
-// input) while the active window is fullscreen on the orb's screen.
+// Two fixes for VistaStart's floating start orb (a tooltip-type window titled
+// __AEROSHELL_STARTBUTTON) on Wayland:
+//
+// 1. Hide it over fullscreen windows. Tooltips stack above everything,
+//    fullscreen games included, so make it invisible (it already ignores input)
+//    while the active window is fullscreen on the orb's screen.
+//
+// 2. Put it back when it gets dropped at the top-left corner (VTP Wayland issue
+//    #5). That happens after a screen unlock, or when the monitor sleeps and
+//    reconnects. A correctly placed orb sits flush with the bottom of its
+//    screen; when it isn't, toggle VistaStart's "stickOutOrb" off and on through
+//    plasmashell, which recreates the orb in place (same as ~/.AeroShell/orb-fix.sh).
 
 const ORB_CAPTION = "__AEROSHELL_STARTBUTTON";
 
@@ -8,26 +17,83 @@ function isOrb(w) {
     return w && w.caption === ORB_CAPTION;
 }
 
-function update() {
+function orbs() {
+    return workspace.windowList().filter(isOrb);
+}
+
+// --- 1. fullscreen ----------------------------------------------------------
+
+function updateOpacity() {
     const active = workspace.activeWindow;
     const fullscreen = active && !isOrb(active) && active.fullScreen;
-    workspace.windowList().forEach(function (w) {
-        if (isOrb(w)) {
-            w.opacity = (fullscreen && active.output === w.output) ? 0 : 1;
-        }
+    orbs().forEach(function (w) {
+        w.opacity = (fullscreen && active.output === w.output) ? 0 : 1;
     });
 }
 
+// --- 2. misplaced orb -------------------------------------------------------
+
+function misplaced(w) {
+    if (!w.output) return false;               // no screen (monitor asleep): wait
+    const screen = w.output.geometry;
+    return screen.bottom - w.frameGeometry.bottom > 8;
+}
+
+function stickOutOrb(state) {
+    callDBus("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+        "panels().forEach(function (p) {" +
+        "  p.widgets('io.gitgud.catpswin56.vistastart').forEach(function (w) {" +
+        "    w.currentConfigGroup = ['General'];" +
+        "    w.writeConfig('stickOutOrb', " + state + ");" +
+        "  });" +
+        "});");
+}
+
+let lastFix = 0;
+let attempts = 0;
+
+const restore = new QTimer();
+restore.singleShot = true;
+restore.interval = 500;
+restore.timeout.connect(function () { stickOutOrb(true); });
+
+// Wait for things to settle (a new orb is created at 0,0 and moved a moment
+// later), then fix only if an orb is still out of place.
+const settle = new QTimer();
+settle.singleShot = true;
+settle.interval = 2000;
+settle.timeout.connect(function () {
+    if (!orbs().some(misplaced)) { attempts = 0; return; }
+    const now = Date.now();
+    if (now - lastFix > 60000) attempts = 0;
+    if (attempts >= 3) return;                  // don't loop if plasmashell keeps failing
+    attempts++;
+    lastFix = now;
+    stickOutOrb(false);
+    restore.start();
+});
+
+function checkPlacement() {
+    if (orbs().some(misplaced)) settle.start();
+}
+
+// --- wiring -----------------------------------------------------------------
+
 function watch(w) {
     if (isOrb(w)) {
-        update();   // orb (re)created, e.g. by orb-fix.sh
+        w.frameGeometryChanged.connect(checkPlacement);
+        w.outputChanged.connect(checkPlacement);
+        updateOpacity();
+        checkPlacement();
         return;
     }
-    w.fullScreenChanged.connect(update);
-    w.outputChanged.connect(update);
+    w.fullScreenChanged.connect(updateOpacity);
+    w.outputChanged.connect(updateOpacity);
 }
 
 workspace.windowList().forEach(watch);
 workspace.windowAdded.connect(watch);
-workspace.windowActivated.connect(update);
-update();
+workspace.windowActivated.connect(updateOpacity);
+workspace.screensChanged.connect(checkPlacement);
+updateOpacity();
+checkPlacement();

@@ -38,6 +38,13 @@ rebuild() {
     local keepalive=$!
     trap 'kill $keepalive 2>/dev/null' EXIT
 
+    # install.sh puts VTP's default login wallpaper back over the one set in
+    # System Settings > Login Screen, so save a custom one and restore it after
+    local sddm_bg=/usr/share/sddm/themes/vista-theme-mod/background saved_bg=""
+    if [ -f "$sddm_bg" ] && ! cmp -s "$sddm_bg" "${sddm_bg%/*}/default-background"; then
+        saved_bg=$(mktemp) && cp "$sddm_bg" "$saved_bg"
+    fi
+
     git pull
     # install.sh runs `cmake --build` with Makefiles, which is single-job by default.
     # Override the job count with e.g. AERO_JOBS=8 ~/.AeroShell/update.sh --rebuild
@@ -48,6 +55,10 @@ rebuild() {
         say "Rebuild FAILED. See $VTP/install.log"
         say "Plasma may be running without VTP's patches until this is fixed."
         exit 1
+    fi
+    if [ -n "$saved_bg" ]; then
+        sudo install -m644 "$saved_bg" "$sddm_bg" && say "Kept your login screen wallpaper."
+        rm -f "$saved_bg"
     fi
     # Make sure ldconfig can't pick the stock libplasma over VTP's patched one
     "$HOME/.AeroShell/fix-libplasma.sh"

@@ -55,9 +55,9 @@ if [ ${#unneeded[@]} -gt 0 ] && ask "Remove build dependencies ${unneeded[*]}?";
     sudo pacman -Rs "${unneeded[@]}"
 fi
 
-# 6. Extras added on top of VTP: Segoe UI Variable fallback, orb-fix service, yay wrapper
+# 6. Extras added on top of VTP: Segoe UI Variable fallback, orb KWin script, yay wrapper
 rm -f "$HOME/.config/fontconfig/conf.d/60-aeroshell-segoe-ui.conf"
-systemctl --user disable --now aeroshell-orb-fix.service 2>/dev/null
+systemctl --user disable --now aeroshell-orb-fix.service 2>/dev/null   # older setups had a watcher unit
 rm -f "$HOME/.config/systemd/user/aeroshell-orb-fix.service"
 kwriteconfig6 --file kwinrc --group Plugins --key aeroshell-orb-fullscreenEnabled --delete
 rm -rf "$HOME/.local/share/kwin/scripts/aeroshell-orb-fullscreen"

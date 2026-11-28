@@ -75,8 +75,8 @@ immutability=1
 lastScreen=0
 location=0
 plugin=io.gitgud.catpswin56.systemtray
-popupHeight=304
-popupWidth=304
+popupHeight=0
+popupWidth=0
 wallpaperplugin=org.kde.image
 
 [Containments][2][Applets][7][Applets][10]

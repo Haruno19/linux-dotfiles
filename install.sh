@@ -2,8 +2,8 @@
 # Link these dotfiles into ~ with GNU Stow, and optionally put the system files
 # (outside ~) in place.
 #   ./install.sh            stow into ~ (dry run first; stops on conflicts)
-#   ./install.sh --system   also install system/etc/* with sudo and enable the
-#                           orb-fix user service
+#   ./install.sh --system   also install the system/ files with sudo (pacman hold,
+#                           login screen settings)
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -31,9 +31,8 @@ if ! grep -q '^Include = /etc/pacman.d/aeroshell-hold.conf' /etc/pacman.conf; th
     sudo sed -i '0,/^\[core\]/s||Include = /etc/pacman.d/aeroshell-hold.conf\n\n[core]|' /etc/pacman.conf
     echo "Added the Plasma/Qt hold to /etc/pacman.conf (backup: /etc/pacman.conf.pre-aeroshell)"
 fi
-# SDDM: Vista login theme, cursor, font
+# SDDM: Vista login theme, cursor, font + the theme's own options (clock etc.)
 sudo install -Dm644 system/etc/sddm.conf.d/kde_settings.conf /etc/sddm.conf.d/kde_settings.conf
-
-systemctl --user daemon-reload
-systemctl --user enable --now aeroshell-orb-fix.service
+sudo install -Dm644 system/usr/share/sddm/themes/vista-theme-mod/theme.conf.user \
+    /usr/share/sddm/themes/vista-theme-mod/theme.conf.user
 echo "System files installed."

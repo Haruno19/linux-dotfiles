@@ -1,8 +1,8 @@
 {
     "KPlugin": {
         "Id": "aeroshell-orb-fullscreen",
-        "Name": "AeroShell: hide start orb over fullscreen",
-        "Description": "Hides VistaStart's floating orb while a fullscreen window is active on the same screen (~/.AeroShell)",
+        "Name": "AeroShell: start orb fixes",
+        "Description": "Hides VistaStart's floating orb over fullscreen windows and puts it back when it gets dropped at the top-left (~/.AeroShell)",
         "EnabledByDefault": false,
         "License": "MIT"
     },

@@ -46,3 +46,18 @@ yay() {
         command yay "$@"
     fi
 }
+
+# macOS-style `open`: open a folder in Dolphin, or a file in its default app (default: .)
+open() {
+    local target
+    if [ $# -eq 0 ]; then
+        target=.
+    else
+        target=$1
+    fi
+    if [ -d "$target" ]; then
+        dolphin --new-window "$target" &>/dev/null &!
+    else
+        xdg-open "$target" &>/dev/null &!
+    fi
+}

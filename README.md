@@ -73,8 +73,8 @@ those up and run it again. `--system` also needs sudo for:
 
 - `/etc/pacman.d/aeroshell-hold.conf` + its `Include` line in `/etc/pacman.conf`
   (holds the `plasma` and `qt6` groups, see below)
-- `/etc/sddm.conf.d/kde_settings.conf` (Vista login theme, cursor, font)
-- enabling `aeroshell-orb-fix.service`
+- `/etc/sddm.conf.d/kde_settings.conf` (Vista login theme, cursor, Segoe UI font) and the
+  theme's `theme.conf.user` (clock, startup animation)
 
 Without `--system` it only stows.
 
@@ -92,9 +92,9 @@ All in `~/.AeroShell` (scripts tracked here, the source clone is not):
 
 | Script | What it does |
 | --- | --- |
-| `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held and VTP has a branch for the new Plasma version: lifts the hold for one upgrade and rebuilds VTP. `--rebuild` only rebuilds. `AERO_JOBS=8` limits build jobs (default: all threads). |
+| `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held and VTP has a branch for the new Plasma version: lifts the hold for one upgrade and rebuilds VTP. `--rebuild` only rebuilds. `AERO_JOBS=8` limits build jobs (default: all threads). Keeps a custom login-screen wallpaper, which VTP's install would otherwise reset. |
 | `fix-libplasma.sh` | Points `libPlasma.so.8` back at the VTP build after `ldconfig` re-points it at the stock one (breaks the start menu). `update.sh` runs it after each rebuild. |
-| `orb-fix.sh` | Puts the floating start orb back after a screen unlock (VTP Wayland issue #5). Runs as `aeroshell-orb-fix.service`. |
+| `orb-fix.sh` | Puts the floating start orb back on the taskbar by hand (the KWin script below does it automatically). |
 | `rollback.sh` | `snapshot` / `restore` of the Plasma look from before VTP. |
 | `uninstall.sh` | Removes VTP, reinstalls stock `libplasma`, removes the hold and the extras. |
 
@@ -102,8 +102,13 @@ The `yay()` function in `.zshrc` sends plain `yay` / `yay -Syu` through `update.
 `command yay -Syu` skips it. The pacman hold only lets Plasma/Qt update through `update.sh`,
 because an upgrade without a rebuild breaks VTP's KWin effects and libplasma patches.
 
-`.local/share/kwin/scripts/aeroshell-orb-fullscreen` hides the orb while a fullscreen
-window is active (enabled in `kwinrc` `[Plugins]`).
+`.local/share/kwin/scripts/aeroshell-orb-fullscreen` (enabled in `kwinrc` `[Plugins]`)
+hides the orb while a fullscreen window is active, and recreates it when it gets dropped
+at the top-left corner (VTP Wayland issue #5: after an unlock, or when the monitor
+sleeps and reconnects).
+
+The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
+in System Settings > Login Screen); it isn't tracked here.
 
 ## Layout notes
 
