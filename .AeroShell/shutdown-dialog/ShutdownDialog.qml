@@ -96,9 +96,9 @@ QQC2.ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 68
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#1d4f8c" }
-                    GradientStop { position: 0.55; color: "#0f3166" }
-                    GradientStop { position: 1.0; color: "#0a2451" }
+                    GradientStop { position: 0.0; color: "#4a4a4a" }
+                    GradientStop { position: 0.55; color: "#1c1c1c" }
+                    GradientStop { position: 1.0; color: "#0a0a0a" }
                 }
                 // soft light streak, like the Vista banner's swirl
                 Rectangle {
@@ -122,9 +122,9 @@ QQC2.ApplicationWindow {
                 Layout.preferredHeight: 3
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#2a6fc0" }
-                    GradientStop { position: 0.5; color: "#8cc8f5" }
-                    GradientStop { position: 1.0; color: "#2a6fc0" }
+                    GradientStop { position: 0.0; color: "#3a3a3a" }
+                    GradientStop { position: 0.5; color: "#b8b8b8" }
+                    GradientStop { position: 1.0; color: "#3a3a3a" }
                 }
             }
 
