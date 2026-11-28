@@ -6,6 +6,10 @@ AERO="$HOME/.AeroShell"
 VTP="$AERO/vistathemeplasma"
 HOLD_CONF=/etc/pacman.d/aeroshell-hold.conf
 BUILD_DEPS=(kvantum plasma-wayland-protocols qt6-wayland)   # installed only for VTP
+# VTP build deps that pacman had as plain dependencies; marked explicit on 2026-11-28
+# so `pacman -Qdt` doesn't list them as orphans. Step 5 marks them back as deps.
+MARKED_EXPLICIT=(extra-cmake-modules curl qt6-virtualkeyboard qt6-multimedia qt6-5compat
+                 plasma5support plasma-workspace wayland-protocols vulkan-headers)
 
 ask() { read -rp "$1 [y/N] " a; [[ "$a" == [yY] ]]; }
 
@@ -46,6 +50,11 @@ if [ -f "$HOLD_CONF" ]; then
 fi
 
 # 5. Build deps, only the ones nothing else needs
+# Hand the explicit-marked ones back to pacman as deps; any that nothing needs
+# will then show up in `pacman -Qdtq` like normal orphans.
+installed=()
+for p in "${MARKED_EXPLICIT[@]}"; do pacman -Qq "$p" &>/dev/null && installed+=("$p"); done
+[ ${#installed[@]} -gt 0 ] && sudo pacman -D --asdeps "${installed[@]}" >/dev/null
 unneeded=()
 for p in "${BUILD_DEPS[@]}"; do
     pacman -Qi "$p" &>/dev/null || continue
