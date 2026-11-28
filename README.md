@@ -113,9 +113,15 @@ everything during the animation, and this effect gives the orb the same treatmen
 
 `.AeroShell/patches/*.patch` are small changes to VTP's own source. `update.sh` applies
 them right before each build and reverts them afterwards, so `git pull` stays clean. A
-patch that no longer applies is skipped with a warning. Current patch:
-`white-desktop-selection.patch` draws the desktop's drag-selection box in white instead
-of Kvantum's blue highlight.
+patch that no longer applies is skipped with a warning. Current patches:
+
+- `white-desktop-selection.patch`: draws the desktop's drag-selection box in white
+  instead of Kvantum's blue highlight.
+- `black-login-buttons.patch`: black glass for the login screen's arrow button and
+  Switch User / Accessibility / Dismiss buttons, matching the black taskbar. The power
+  button stays Vista red. It is a binary patch, applied with `git apply`.
+- `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
+  while its popup is open.
 
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
