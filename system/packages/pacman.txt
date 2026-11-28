@@ -7,11 +7,13 @@ bluedevil
 bluez-qt
 btop
 cmake
+curl
 dhcpcd
 dolphin
 dosfstools
 efibootmgr
 exfatprogs
+extra-cmake-modules
 fastfetch
 fzf
 ghostty
@@ -42,7 +44,12 @@ plasma-desktop
 plasma-nm
 plasma-pa
 plasma-wayland-protocols
+plasma-workspace
+plasma5support
 qbittorrent
+qt6-5compat
+qt6-multimedia
+qt6-virtualkeyboard
 qt6-wayland
 rapidfuzz-cpp
 rsync
@@ -58,7 +65,9 @@ tree
 ttf-meslo-nerd
 unzip
 vim
+vulkan-headers
 vulkan-radeon
+wayland-protocols
 wget
 xdg-utils
 xf86-video-amdgpu
