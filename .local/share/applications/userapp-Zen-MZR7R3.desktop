@@ -3,6 +3,7 @@ Encoding=UTF-8
 Version=1.0
 Type=Application
 NoDisplay=true
+TryExec=/opt/zen-browser-bin/zen
 Exec=/opt/zen-browser-bin/zen %u
 Name=Zen
 Comment=Custom definition for Zen

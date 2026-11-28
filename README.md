@@ -22,6 +22,24 @@ tracked files are links.
 
 ---
 
+## `surface` branch
+
+This branch is the Surface laptop's setup; `main` is the desktop's. It only changes what has
+to differ on that machine:
+
+- `kcminputrc`: touchpad natural scroll. `kwinrc`: fcitx5 (Japanese input) + on-screen
+  keyboard, and Xwayland scale 1.45.
+- `mimeapps.list`: Helium instead of Zen. The Zen and Heroic launchers hide themselves
+  when the app isn't installed (`TryExec`).
+- `.zshrc`: `~/.dotnet` on `PATH`. `user-dirs.dirs`: a real `~/Music`.
+- `system/etc/sddm.conf.d/kde_settings.conf`: the Vista cursor at size 32 (McMojave isn't
+  installed here).
+
+Make shared changes on `main`, then bring them in here with `git merge main`
+(or `git pull origin main`).
+
+---
+
 ## Restore on a fresh Arch install
 
 ### 1. Clone

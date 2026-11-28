@@ -5,5 +5,8 @@ NaturalScroll=true
 NaturalScroll=true
 ScrollFactor=1.5
 
+[Libinput][1118][2485][Microsoft Surface Keyboard Touchpad]
+NaturalScroll=true
+
 [Mouse]
 cursorTheme=vista-aero-drop

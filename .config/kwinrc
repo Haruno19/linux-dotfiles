@@ -94,9 +94,11 @@ tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"wi
 
 [Wayland]
 EnablePrimarySelection=false
+InputMethod=/usr/share/applications/org.fcitx.Fcitx5.desktop
+VirtualKeyboardEnabled=true
 
 [Xwayland]
-Scale=1
+Scale=1.45
 
 [org.kde.kdecoration2]
 BorderSize=Tiny

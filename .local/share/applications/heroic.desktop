@@ -1,6 +1,7 @@
 [Desktop Entry]
 Categories=Game;
 Comment=An Open Source Launcher for GOG, Epic Games and Amazon Games
+TryExec=/opt/Heroic/heroic
 Exec=/opt/Heroic/heroic %U
 Icon=/home/haru/dotfiles/assets/icons/Epic_Games_logo.svg
 MimeType=x-scheme-handler/heroic;

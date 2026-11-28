@@ -1,3 +1,7 @@
+# .NET SDK installed in ~/.dotnet (this machine only)
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$PATH"
+
 # History
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
