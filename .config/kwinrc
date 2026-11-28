@@ -42,6 +42,7 @@ NightTemperature=5400
 [Plugins]
 aeroglassblurEnabled=true
 aeroglideEnabled=true
+aeroshell-orb-elevateEnabled=true
 aeroshell-orb-fullscreenEnabled=true
 aeroshell-thumbnailsEnabled=false
 better_blur_dxEnabled=true

@@ -61,6 +61,8 @@ systemctl --user disable --now aeroshell-orb-fix.service 2>/dev/null   # older s
 rm -f "$HOME/.config/systemd/user/aeroshell-orb-fix.service"
 kwriteconfig6 --file kwinrc --group Plugins --key aeroshell-orb-fullscreenEnabled --delete
 rm -rf "$HOME/.local/share/kwin/scripts/aeroshell-orb-fullscreen"
+kwriteconfig6 --file kwinrc --group Plugins --key aeroshell-orb-elevateEnabled --delete
+rm -rf "$HOME/.local/share/kwin/effects/aeroshell-orb-elevate"
 qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null
 # drop the block from "# AeroShell: plain `yay`" through the wrapper's closing brace
 sed -i --follow-symlinks '/^# AeroShell: plain `yay`/,/^}$/d' "$HOME/.zshrc"   # edits ~/dotfiles/.zshrc through the link

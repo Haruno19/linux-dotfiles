@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "aeroshell-orb-elevate",
+        "Name": "AeroShell: keep start orb above the panel",
+        "Description": "Keeps VistaStart's floating orb above the taskbar while switching desktops (~/.AeroShell)",
+        "Category": "Appearance",
+        "EnabledByDefault": false,
+        "License": "MIT"
+    },
+    "KPackageStructure": "KWin/Effect",
+    "X-Plasma-API": "javascript"
+}

@@ -107,6 +107,10 @@ hides the orb while a fullscreen window is active, and recreates it when it gets
 at the top-left corner (VTP Wayland issue #5: after an unlock, or when the monitor
 sleeps and reconnects).
 
+`.local/share/kwin/effects/aeroshell-orb-elevate` (enabled the same way) keeps the orb
+above the panel while the Slide effect switches desktops. Slide draws the panel over
+everything during the animation, and this effect gives the orb the same treatment.
+
 `.AeroShell/patches/*.patch` are small changes to VTP's own source. `update.sh` applies
 them right before each build and reverts them afterwards, so `git pull` stays clean. A
 patch that no longer applies is skipped with a warning. Current patch:
