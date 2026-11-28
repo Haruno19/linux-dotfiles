@@ -50,7 +50,7 @@ DialogWidth=720
 [Containments][2][Applets][4][Configuration][General]
 extraPadding=true
 hoverFadeAnim=true
-launcherUrls=file:///home/haru/.local/share/applications/helium.desktop,file:///usr/share/applications/org.kde.dolphin.desktop,file:///home/haru/.local/share/applications/dev.zed.Zed.desktop,file:///home/haru/.local/share/applications/com.mitchellh.ghostty.desktop
+launcherUrls=file:///home/haru/.local/share/applications/helium.desktop,file:///usr/share/applications/org.kde.dolphin.desktop,file:///usr/share/applications/com.microsoft.VSCode.desktop,file:///home/haru/.local/share/applications/com.mitchellh.ghostty.desktop
 
 [Containments][2][Applets][5]
 immutability=1
