@@ -1,0 +1,16 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.networkmanagement/contents/ui/main.qml b/plasma/plasmoids/io.gitgud.catpswin56.networkmanagement/contents/ui/main.qml
+index 0238da8c..708514d5 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.networkmanagement/contents/ui/main.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.networkmanagement/contents/ui/main.qml
+@@ -269,7 +269,10 @@ PlasmoidItem {
+         interval: 10200
+         triggeredOnStart: true
+         repeat: true
+-        running: !PlasmaNM.Configuration.airplaneModeEnabled && !mainWindow.delayModelUpdates
++        // AeroShell dotfiles patch: only scan while the popup is open. Scanning
++        // every 10 s with it closed takes the wifi card off its channel for
++        // 2-3 s each time, which shows up as ping spikes in games.
++        running: mainWindow.expanded && !PlasmaNM.Configuration.airplaneModeEnabled && !mainWindow.delayModelUpdates
+ 
+         onTriggered: handler.requestScan()
+     }
