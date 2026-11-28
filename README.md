@@ -40,6 +40,11 @@ to differ on that machine:
   display scaling.
 - `system/etc/mkinitcpio.conf.d/surface-typecover.conf`: `hid_multitouch` in the
   initramfs, so the Type Cover touchpad isn't claimed by `hid-generic` first at boot.
+- Type Cover touchpad dead after login (keyboard fine, a detach/reattach fixes it): the
+  user unit `surface-typecover-reset.service` starts the system unit of the same name 3 s
+  after Plasma is up, which reconnects the cover in software
+  (`system/usr/local/lib/surface/typecover-reset`; a polkit rule lets it run without a
+  password). The keyboard blinks out for about a second right after login.
 
 On this machine, commit only to `surface`. Changes made on the desktop land on `desktop`;
 bring them in here with `git pull origin desktop`.

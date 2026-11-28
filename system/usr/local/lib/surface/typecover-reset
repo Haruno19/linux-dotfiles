@@ -1,0 +1,12 @@
+#!/bin/sh
+# Re-connect the Surface Type Cover (045e:09b5) in software: the same as detaching
+# and reattaching it. After a login its touchpad often stops sending anything while
+# the keyboard keeps working, and only a reconnect brings it back.
+for d in /sys/bus/usb/devices/*; do
+    [ "$(cat "$d/idVendor" 2>/dev/null)" = 045e ] || continue
+    [ "$(cat "$d/idProduct" 2>/dev/null)" = 09b5 ] || continue
+    echo 0 > "$d/authorized"
+    sleep 1
+    echo 1 > "$d/authorized"
+    echo "Reconnected the Type Cover ($d)"
+done

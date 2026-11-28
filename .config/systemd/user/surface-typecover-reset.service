@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconnect the Surface Type Cover once Plasma is up (touchpad dead after login)
+After=plasma-workspace.target plasma-kwin_wayland.service
+
+[Service]
+Type=oneshot
+# Let the login settle first, so nothing grabs the touchpad again after the reconnect
+ExecStartPre=/usr/bin/sleep 3
+ExecStart=/usr/bin/systemctl start --no-block surface-typecover-reset.service
+
+[Install]
+WantedBy=plasma-workspace.target

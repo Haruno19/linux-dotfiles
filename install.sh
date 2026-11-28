@@ -44,4 +44,11 @@ fi
 # and input settings. Re-run after changing scaling.
 sudo install -d -o sddm -g sddm -m755 /var/lib/sddm/.config
 sudo install -m644 -o sddm -g sddm "$HOME/.config/kwinoutputconfig.json" "$HOME/.config/kcminputrc" /var/lib/sddm/.config/
+# Surface: reconnect the Type Cover a few seconds after each login (touchpad fix)
+sudo install -Dm755 system/usr/local/lib/surface/typecover-reset /usr/local/lib/surface/typecover-reset
+sudo install -Dm644 system/etc/systemd/system/surface-typecover-reset.service /etc/systemd/system/surface-typecover-reset.service
+sudo install -Dm644 system/etc/polkit-1/rules.d/50-surface-typecover-reset.rules /etc/polkit-1/rules.d/50-surface-typecover-reset.rules
+sudo systemctl daemon-reload
+systemctl --user daemon-reload
+systemctl --user enable surface-typecover-reset.service
 echo "System files installed."

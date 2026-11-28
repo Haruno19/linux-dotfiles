@@ -1,0 +1,10 @@
+// Let the logged-in user start surface-typecover-reset.service without a password
+// (~/.config/systemd/user/surface-typecover-reset.service does, right after login).
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "surface-typecover-reset.service" &&
+        action.lookup("verb") == "start" &&
+        subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});

@@ -1,0 +1,6 @@
+[Unit]
+Description=Reconnect the Surface Type Cover (touchpad dead after login)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/surface/typecover-reset
