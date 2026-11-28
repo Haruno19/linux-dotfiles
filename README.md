@@ -34,9 +34,15 @@ to differ on that machine:
 - `.zshrc`: `~/.dotnet` on `PATH`. `user-dirs.dirs`: a real `~/Music`.
 - `system/etc/sddm.conf.d/kde_settings.conf`: the Vista cursor at size 32 (McMojave isn't
   installed here).
+- SDDM runs its login screen on Wayland (KWin) instead of X11, with this session's
+  `kwinoutputconfig.json` and `kcminputrc` copied to `/var/lib/sddm/.config` by
+  `install.sh --system`, so it gets the same 1.45 scaling. Re-run that after changing
+  display scaling.
+- `system/etc/mkinitcpio.conf.d/surface-typecover.conf`: `hid_multitouch` in the
+  initramfs, so the Type Cover touchpad isn't claimed by `hid-generic` first at boot.
 
-Make shared changes on `main`, then bring them in here with `git merge main`
-(or `git pull origin main`).
+On this machine, commit only to `surface`. Changes made on the desktop land on `desktop`;
+bring them in here with `git pull origin desktop`.
 
 ---
 

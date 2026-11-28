@@ -35,4 +35,13 @@ fi
 sudo install -Dm644 system/etc/sddm.conf.d/kde_settings.conf /etc/sddm.conf.d/kde_settings.conf
 sudo install -Dm644 system/usr/share/sddm/themes/vista-theme-mod/theme.conf.user \
     /usr/share/sddm/themes/vista-theme-mod/theme.conf.user
+# Surface: hid-multitouch in the initramfs (Type Cover touchpad, see the conf file)
+if ! cmp -s system/etc/mkinitcpio.conf.d/surface-typecover.conf /etc/mkinitcpio.conf.d/surface-typecover.conf; then
+    sudo install -Dm644 system/etc/mkinitcpio.conf.d/surface-typecover.conf /etc/mkinitcpio.conf.d/surface-typecover.conf
+    sudo mkinitcpio -P
+fi
+# Surface: the Wayland login screen uses this session's display setup (1.45 scale)
+# and input settings. Re-run after changing scaling.
+sudo install -d -o sddm -g sddm -m755 /var/lib/sddm/.config
+sudo install -m644 -o sddm -g sddm "$HOME/.config/kwinoutputconfig.json" "$HOME/.config/kcminputrc" /var/lib/sddm/.config/
 echo "System files installed."
