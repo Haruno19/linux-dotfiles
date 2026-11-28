@@ -121,7 +121,7 @@ All in `~/.AeroShell` (scripts tracked here, the source clone is not):
 
 | Script | What it does |
 | --- | --- |
-| `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held and VTP has a branch for the new Plasma version: lifts the hold for one upgrade and rebuilds VTP. `--rebuild` only rebuilds. `AERO_JOBS=8` limits build jobs (default: all threads). Keeps a custom login-screen wallpaper, which VTP's install would otherwise reset. |
+| `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held: lifts the hold for one upgrade and rebuilds the **VTP version you have now** against them (no new VTP code). New VTP commits are never installed on their own: they show up as a changelog in a yellow "VISTATHEMEPLASMA UPDATE AVAILABLE" box, and are only pulled and built if you type `update` (Enter keeps your version). A new Plasma minor version (e.g. 6.9) needs VTP's branch for it, so it asks the same way and otherwise keeps Plasma held. `--vtp` only checks VTP for updates; `--rebuild` rebuilds your current version. `AERO_JOBS=8` limits build jobs (default: all threads). Keeps a custom login-screen wallpaper, which VTP's install would otherwise reset. |
 | `fix-libplasma.sh` | Points `libPlasma.so.8` back at the VTP build after `ldconfig` re-points it at the stock one (breaks the start menu). `update.sh` runs it after each rebuild. |
 | `orb-fix.sh` | Puts the floating start orb back on the taskbar by hand (the KWin script below does it automatically). |
 | `rollback.sh` | `snapshot` / `restore` of the Plasma look from before VTP. |
@@ -142,9 +142,15 @@ everything during the animation, and this effect gives the orb the same treatmen
 
 `.AeroShell/patches/*.patch` are small changes to VTP's own source. `update.sh` applies
 them right before each build and reverts them afterwards, so `git pull` stays clean. A
-patch that no longer applies is skipped with a warning. Current patch:
-`white-desktop-selection.patch` draws the desktop's drag-selection box in white instead
-of Kvantum's blue highlight.
+patch that no longer applies is skipped with a warning. Current patches:
+
+- `white-desktop-selection.patch`: draws the desktop's drag-selection box in white
+  instead of Kvantum's blue highlight.
+- `black-login-buttons.patch`: black glass for the login screen's arrow button and
+  Switch User / Accessibility / Dismiss buttons, matching the black taskbar. The power
+  button stays Vista red. It is a binary patch, applied with `git apply`.
+- `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
+  while its popup is open.
 
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
