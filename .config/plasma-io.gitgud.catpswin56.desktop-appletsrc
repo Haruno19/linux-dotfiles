@@ -111,6 +111,10 @@ plugin=io.gitgud.catpswin56.networkmanagement
 immutability=1
 plugin=org.kde.plasma.brightness
 
+[Containments][2][Applets][7][Applets][23]
+immutability=1
+plugin=org.kde.kscreen
+
 [Containments][2][Applets][7][Applets][8]
 immutability=1
 plugin=io.gitgud.catpswin56.volume
@@ -127,9 +131,9 @@ DialogHeight=540
 DialogWidth=720
 
 [Containments][2][Applets][7][General]
-extraItems=io.gitgud.catpswin56.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,org.kde.plasma.manage-inputmethod,org.kde.plasma.bluetooth,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller,org.kde.plasma.brightness
+extraItems=io.gitgud.catpswin56.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,org.kde.plasma.manage-inputmethod,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller,org.kde.plasma.brightness,org.kde.kscreen
 hiddenItems=vicinae,org.kde.plasma.brightness
-knownItems=org.kde.plasma.battery,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,io.gitgud.catpswin56.battery,org.kde.plasma.manage-inputmethod,org.kde.plasma.bluetooth,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller
+knownItems=org.kde.plasma.battery,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,io.gitgud.catpswin56.battery,org.kde.plasma.manage-inputmethod,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller,org.kde.kscreen
 
 [Containments][2][General]
 AppletOrder=22;4;5;6;7;15
