@@ -107,6 +107,12 @@ hides the orb while a fullscreen window is active, and recreates it when it gets
 at the top-left corner (VTP Wayland issue #5: after an unlock, or when the monitor
 sleeps and reconnects).
 
+`.AeroShell/patches/*.patch` are small changes to VTP's own source. `update.sh` applies
+them right before each build and reverts them afterwards, so `git pull` stays clean. A
+patch that no longer applies is skipped with a warning. Current patch:
+`white-desktop-selection.patch` draws the desktop's drag-selection box in white instead
+of Kvantum's blue highlight.
+
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
 

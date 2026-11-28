@@ -1,0 +1,49 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.desktopcontainment/contents/ui/FolderView.qml b/plasma/plasmoids/io.gitgud.catpswin56.desktopcontainment/contents/ui/FolderView.qml
+index 0a4d0898..6a81f3c3 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.desktopcontainment/contents/ui/FolderView.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.desktopcontainment/contents/ui/FolderView.qml
+@@ -592,12 +592,44 @@ FocusScope {
+                 height: 0
+                 z: 99999
+ 
++                // AeroShell dotfiles patch: Kvantum paints the rubber band in the
++                // highlight color (blue). Keep this item for its geometry and
++                // intersects(), but hide it and draw a white box in its place.
++                visible: false
++                property Item whiteBox: null
++
++                Component.onCompleted: {
++                    whiteBox = whiteBoxComponent.createObject(parent, { band: rubberBand });
++                }
++                Component.onDestruction: {
++                    if (whiteBox) {
++                        whiteBox.destroy();
++                    }
++                }
++
+                 function close() {
+                     rubberBand.opacity = 0;
+                 }
+             }
+         }
+ 
++        Component {
++            id: whiteBoxComponent
++
++            Rectangle {
++                property Item band
++                x: band ? band.x : 0
++                y: band ? band.y : 0
++                width: band ? band.width : 0
++                height: band ? band.height : 0
++                z: band ? band.z : 99999
++                opacity: band ? band.opacity : 0
++                color: Qt.rgba(1, 1, 1, 0.2)
++                border.color: "white"
++                border.width: 1
++            }
++        }
++
+         onContainsMouseChanged: {
+             if (!containsMouse && !main.rubberBand) {
+                 clearPressState();

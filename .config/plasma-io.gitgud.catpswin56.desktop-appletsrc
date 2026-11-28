@@ -23,8 +23,8 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=691
-popupWidth=411
+popupHeight=0
+popupWidth=0
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
 DialogHeight=540

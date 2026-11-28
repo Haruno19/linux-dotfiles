@@ -50,8 +50,21 @@ rebuild() {
     # Override the job count with e.g. AERO_JOBS=8 ~/.AeroShell/update.sh --rebuild
     export CMAKE_BUILD_PARALLEL_LEVEL=${AERO_JOBS:-$(nproc)}
     say "Building with $CMAKE_BUILD_PARALLEL_LEVEL parallel jobs."
+    # Our own patches (~/.AeroShell/patches, tracked in ~/dotfiles) go on for the
+    # build only, so the next `git pull` still sees a clean tree
+    local applied=() p
+    for p in "$HOME/.AeroShell/patches/"*.patch; do
+        [ -e "$p" ] || continue
+        if git apply "$p"; then
+            applied+=("$p")
+        else
+            say "Patch $(basename "$p") no longer applies to VTP; building without it."
+        fi
+    done
     bash install.sh 2>&1 | tee install.log
-    if [ "${PIPESTATUS[0]}" -ne 0 ] || ! tail -1 install.log | grep -q '^Done\.$'; then
+    local status=${PIPESTATUS[0]}
+    for p in "${applied[@]}"; do git apply -R "$p"; done
+    if [ "$status" -ne 0 ] || ! tail -1 install.log | grep -q '^Done\.$'; then
         say "Rebuild FAILED. See $VTP/install.log"
         say "Plasma may be running without VTP's patches until this is fixed."
         exit 1
