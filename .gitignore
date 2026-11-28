@@ -1,0 +1,16 @@
+# Dolphin folder metadata
+.directory
+
+# gh: hosts.yml holds the OAuth token (no keyring on this machine). Only
+# config.yml is tracked; run `gh auth login` on a new install.
+.config/gh/hosts.yml
+
+# Runtime data that can show up next to tracked configs
+.config/zed/prompts/
+.config/btop/*.log
+.config/fastfetch/*.tmp
+
+# Editor/backup junk
+*.bak
+*.orig
+*.swp

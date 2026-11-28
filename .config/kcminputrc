@@ -1,0 +1,9 @@
+[Libinput][1118][2090][Microsoft Microsoft Pro Intellimouse Keyboard]
+NaturalScroll=true
+
+[Libinput][1118][2090][Microsoft Microsoft Pro Intellimouse Mouse]
+NaturalScroll=true
+ScrollFactor=1.5
+
+[Mouse]
+cursorTheme=vista-aero-drop

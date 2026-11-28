@@ -1,0 +1,17 @@
+[Desktop Entry]
+Categories=Game;
+Comment=An Open Source Launcher for GOG, Epic Games and Amazon Games
+Exec=/opt/Heroic/heroic %U
+Icon=/home/haru/dotfiles/assets/icons/Epic_Games_logo.svg
+MimeType=x-scheme-handler/heroic;
+Name=Heroic Games Launcher
+NoDisplay=false
+Path=
+PrefersNonDefaultGPU=false
+StartupNotify=true
+StartupWMClass=Heroic
+Terminal=false
+TerminalOptions=
+Type=Application
+X-KDE-SubstituteUID=false
+X-KDE-Username=

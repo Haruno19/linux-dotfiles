@@ -1,0 +1,11 @@
+[Unit]
+Description=Put VistaStart's floating orb back on the taskbar after screen unlock (~/.AeroShell/orb-fix.sh)
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+ExecStart=%h/.AeroShell/orb-fix.sh --watch
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

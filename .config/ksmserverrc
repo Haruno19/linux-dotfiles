@@ -1,0 +1,13 @@
+[General]
+loginMode=emptySession
+
+[LegacySession: saved at previous logout]
+count=0
+
+[Session: saved at previous logout]
+clientId1=106e617669000178438616200000009960000
+count=1
+program1=/usr/bin/albert
+restartCommand1=/usr/bin/albert,-session,106e617669000178438616200000009960000_1784386293_366006
+restartStyleHint1=0
+userId1=haru

@@ -1,0 +1,28 @@
+[Desktop Entry]
+Actions=NewWorkspace;
+Categories=Utility;TextEditor;Development;IDE;
+Comment[en_US]=A high-performance, multiplayer code editor.
+Comment=A high-performance, multiplayer code editor.
+Exec=zeditor %U
+GenericName[en_US]=Text Editor
+GenericName=Text Editor
+Icon=kwrite
+Keywords=zed;
+MimeType=text/plain;application/x-zerosize;
+Name[en_US]=Zed
+Name=Zed
+NoDisplay=false
+Path=
+PrefersNonDefaultGPU=false
+StartupNotify=true
+Terminal=false
+TerminalOptions=
+TryExec=zeditor
+Type=Application
+Version=1.0
+X-KDE-SubstituteUID=false
+X-KDE-Username=
+
+[Desktop Action NewWorkspace]
+Exec=zeditor --new %U
+Name=Open a new workspace

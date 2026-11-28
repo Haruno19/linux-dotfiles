@@ -1,0 +1,8 @@
+[General]
+ColorScheme=Aero
+
+[Icons]
+Theme=Windows Vista Aero
+
+[KDE]
+widgetStyle=kvantum

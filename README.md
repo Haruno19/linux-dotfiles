@@ -1,0 +1,128 @@
+# desktop-dotfiles
+
+Arch Linux desktop dotfiles: KDE Plasma 6.8 (Wayland) themed with
+[VistaThemePlasma](https://github.com/aeroshell-desktop/vistathemeplasma), managed with
+[GNU Stow](https://www.gnu.org/software/stow/).
+
+The repo lives at `~/dotfiles`. `stow .` symlinks every file into `~` one by one
+(`--no-folding`, see `.stowrc`), so directories in `~` stay real and only the
+tracked files are links.
+
+```
+~/dotfiles
+├── .zshrc, .zsh/, .gitconfig         shell + git
+├── .AeroShell/                       VistaThemePlasma helper scripts + start orb
+├── .config/                          Plasma/KWin/VTP configs and app configs
+├── .local/share/                     .desktop overrides, KWin script, Dolphin toolbar
+├── assets/          (not stowed)     custom icons, applied by hand / referenced by path
+├── system/          (not stowed)     files outside ~ and package lists
+├── install.sh       (not stowed)     stow + optional system install
+└── .stowrc
+```
+
+---
+
+## Restore on a fresh Arch install
+
+### 1. Clone
+
+```bash
+git clone https://github.com/Haruno19/desktop-dotfiles ~/dotfiles
+```
+
+### 2. Packages
+
+```bash
+sudo pacman -S --needed - < ~/dotfiles/system/packages/pacman.txt
+```
+
+Then install [yay](https://aur.archlinux.org/packages/yay) and the AUR packages
+(`ttf-segoe-ui-variable` is the Segoe UI font the theme uses):
+
+```bash
+yay -S --needed - < ~/dotfiles/system/packages/aur.txt
+```
+
+The lists were made with `pacman -Qqen` / `pacman -Qqem`; refresh them before committing
+after installing something.
+
+### 3. Build VistaThemePlasma
+
+The theme is built from source, not packaged. The source clone goes next to the
+helper scripts in `~/.AeroShell` (stow links the scripts in; the clone itself isn't tracked):
+
+```bash
+mkdir -p ~/.AeroShell && git clone https://github.com/aeroshell-desktop/vistathemeplasma ~/.AeroShell/vistathemeplasma
+```
+
+```bash
+cd ~/.AeroShell/vistathemeplasma && CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) bash install.sh
+```
+
+Then follow its README for the SDDM session ("VistaThemePlasma" in the session list).
+
+### 4. Stow
+
+```bash
+cd ~/dotfiles && ./install.sh --system
+```
+
+`install.sh` does a dry run first and stops if a real file is in the way (a fresh
+Plasma login creates `kdeglobals`, `kwinrc`, `plasmarc` and friends). Delete or back
+those up and run it again. `--system` also needs sudo for:
+
+- `/etc/pacman.d/aeroshell-hold.conf` + its `Include` line in `/etc/pacman.conf`
+  (holds the `plasma` and `qt6` groups, see below)
+- `/etc/sddm.conf.d/kde_settings.conf` (Vista login theme, cursor, font)
+- enabling `aeroshell-orb-fix.service`
+
+Without `--system` it only stows.
+
+### 5. After stowing
+
+- `~/.AeroShell/fix-libplasma.sh` once, so `libPlasma.so.8` points at the VTP build.
+- `gh auth login`: the token file `.config/gh/hosts.yml` is not tracked.
+- Log out, pick the **VistaThemePlasma** session in SDDM, log in.
+
+---
+
+## VistaThemePlasma maintenance
+
+All in `~/.AeroShell` (scripts tracked here, the source clone is not):
+
+| Script | What it does |
+| --- | --- |
+| `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held and VTP has a branch for the new Plasma version: lifts the hold for one upgrade and rebuilds VTP. `--rebuild` only rebuilds. `AERO_JOBS=8` limits build jobs (default: all threads). |
+| `fix-libplasma.sh` | Points `libPlasma.so.8` back at the VTP build after `ldconfig` re-points it at the stock one (breaks the start menu). `update.sh` runs it after each rebuild. |
+| `orb-fix.sh` | Puts the floating start orb back after a screen unlock (VTP Wayland issue #5). Runs as `aeroshell-orb-fix.service`. |
+| `rollback.sh` | `snapshot` / `restore` of the Plasma look from before VTP. |
+| `uninstall.sh` | Removes VTP, reinstalls stock `libplasma`, removes the hold and the extras. |
+
+The `yay()` function in `.zshrc` sends plain `yay` / `yay -Syu` through `update.sh --auto`.
+`command yay -Syu` skips it. The pacman hold only lets Plasma/Qt update through `update.sh`,
+because an upgrade without a rebuild breaks VTP's KWin effects and libplasma patches.
+
+`.local/share/kwin/scripts/aeroshell-orb-fullscreen` hides the orb while a fullscreen
+window is active (enabled in `kwinrc` `[Plugins]`).
+
+## Layout notes
+
+- **VTP look:** colors and glass transparency are `kwinrc` `[Effect-aeroglassblur]`
+  and `kdeglobals` (`ColorScheme=Aero`). The panel, start menu and Quick Launch are
+  `plasma-io.gitgud.catpswin56.desktop-appletsrc`. The start orb image is
+  `.AeroShell/start-orb.png` (a 60x138 PNG with three stacked 46px frames).
+- **Fonts:** `.config/fontconfig/conf.d/60-aeroshell-segoe-ui.conf` makes "Segoe UI" fall
+  back to Segoe UI Variable (from the AUR package).
+- **assets/icons:** custom app icons. `helium.desktop` and `heroic.desktop` point at them
+  by absolute path, so the repo must stay at `~/dotfiles`.
+- **Absolute paths:** a few KDE files store `/home/haru/...` paths (wallpapers in
+  `~/Pictures/Wallpapers`, which live in a separate repo).
+- **Not tracked:** the pre-Vista "Home" look (its themes and the `~/.AeroShell/snapshot`
+  used by `rollback.sh restore` stay local), `plasma-org.kde.plasma.desktop-appletsrc`
+  (the plain Plasma layout), app state such as qBittorrent and Spotify, and secrets.
+- **Links replaced by real files:** KDE writes through the symlinks, but an app that
+  saves by writing a new file and renaming it over the old one replaces the link. Check
+  with `cd ~/dotfiles && stow -n -R .`: every "existing target" it reports is a real file
+  that has drifted from the repo. Copy it back into the repo, delete it, and stow again.
+  `rollback.sh restore` does this on purpose (the repo keeps the Aero versions). To go
+  back afterwards, delete the restored files and run `stow -R .`.

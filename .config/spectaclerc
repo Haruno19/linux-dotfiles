@@ -1,0 +1,9 @@
+[General]
+ocrLanguages=afr
+
+[ImageSave]
+lastImageSaveLocation=file:///tmp/claude-1000/-home-haru/942f2c68-8d56-4afa-8ae1-83b7d723dc35/scratchpad/orb.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts

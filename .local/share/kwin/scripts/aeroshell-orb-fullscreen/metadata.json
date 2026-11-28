@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "aeroshell-orb-fullscreen",
+        "Name": "AeroShell: hide start orb over fullscreen",
+        "Description": "Hides VistaStart's floating orb while a fullscreen window is active on the same screen (~/.AeroShell)",
+        "EnabledByDefault": false,
+        "License": "MIT"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

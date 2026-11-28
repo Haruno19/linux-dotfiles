@@ -1,0 +1,19 @@
+# GNU Stow options, read automatically when you run `stow .` from ~/dotfiles.
+--dir=~/dotfiles
+--target=~
+
+# Link individual files, never whole directories. KDE and most apps write
+# through a file symlink (KConfig does), and it keeps app runtime files
+# (caches, state, new .wants links...) from ever landing inside the repo.
+--no-folding
+
+# Repo-only files: not linked into ~
+--ignore='^README\.md$'
+--ignore='^install\.sh$'
+--ignore='^assets$'
+--ignore='^system$'
+--ignore='^\.stowrc$'
+
+# Dolphin folder metadata, editor/OS junk
+--ignore='\.directory$'
+--ignore='\.(bak|bck|orig|swp)$'

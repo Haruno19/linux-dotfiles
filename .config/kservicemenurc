@@ -1,0 +1,12 @@
+[Show]
+RunGhosttyDir=true
+compressfileitemaction=true
+extractfileitemaction=true
+forgetfileitemaction=false
+hidefileitemaction=false
+installFont=true
+kactivitymanagerd_fileitem_linking_plugin=false
+movetonewfolderitemaction=false
+setfoldericonitemaction=false
+tagsfileitemaction=false
+wallpaperfileitemaction=false

@@ -1,0 +1,158 @@
+// This configuration is merged with the default vicinae configuration file, which you can obtain by running the `vicinae config default` command.
+// Every item defined in this file takes precedence over the values defined in the default config or any other imported file.
+//
+// You can make manual edits to this file, however you should keep in mind that this file may be written to by vicinae when a configuration change is made through the GUI.
+// When that happens, any custom comments or formatting will be lost.
+//
+// If you want to maintain a configuration file with your own comments and formatting, you should create a separate file and add it to the 'imports' array.
+//
+// Learn more about configuration at https://docs.vicinae.com/config
+
+{
+   "$schema": "https://vicinae.com/schemas/config.json",
+   "font": {
+      "rendering": "native",
+      "normal": {
+         "family": "Sans Serif",
+         "size": 10
+      }
+   },
+   "theme": {
+      "light": {
+         "name": "elementary-dark"
+      },
+      "dark": {
+         "name": "elementary-dark",
+         "icon_theme": "Windows Vista Aero"
+      }
+   },
+   "telemetry": {
+      "system_info": false
+   },
+   "launcher_window": {
+      "rounding": 8,
+      "opacity": 1,
+      "client_side_decorations": {
+         "border_width": 3,
+         "shadow_size": 4
+      },
+      "compact_mode": {
+         "enabled": true
+      },
+      "layer_shell": {
+         "enabled": true
+      },
+      "material": "none"
+   },
+   "providers": {
+      "applications": {
+         "preferences": {
+            "defaultAction": "focus",
+            "paths": [
+               "/home/haru/.local/share/applications",
+               "/usr/local/share/applications",
+               "/usr/share/applications"
+            ]
+         },
+         "entrypoints": {
+            "assistant": {
+               "enabled": false
+            },
+            "avahi-discover": {
+               "enabled": false
+            },
+            "bssh": {
+               "enabled": false
+            },
+            "btop": {
+               "enabled": false
+            },
+            "bvnc": {
+               "enabled": false
+            },
+            "designer": {
+               "enabled": false
+            },
+            "linguist": {
+               "enabled": false
+            },
+            "lstopo": {
+               "enabled": false
+            },
+            "org.kde.plasma.emojier": {
+               "enabled": false
+            },
+            "qdbusviewer": {
+               "enabled": false
+            },
+            "qv4l2": {
+               "enabled": false
+            },
+            "qvidcap": {
+               "enabled": false
+            },
+            "vim": {
+               "enabled": false
+            }
+         }
+      },
+      "browser-extension": {
+         "enabled": false
+      },
+      "clipboard": {
+         "preferences": {
+            "eraseOnStartup": true,
+            "ignorePasswords": true,
+            "monitoring": true
+         },
+         "entrypoints": {
+            "clear": {
+               "enabled": false
+            }
+         }
+      },
+      "core": {
+         "enabled": false
+      },
+      "developer": {
+         "enabled": false
+      },
+      "files": {
+         "preferences": {
+            "autoIndexing": false,
+            "excludedIndexingPaths": [],
+            "indexingPaths": [
+               "/home/haru"
+            ]
+         }
+      },
+      "font": {
+         "enabled": false
+      },
+      "manage-shortcuts": {
+         "enabled": false
+      },
+      "power": {
+         "entrypoints": {
+            "power-off": {
+               "alias": "sd"
+            }
+         }
+      },
+      "raycast-compat": {
+         "enabled": false
+      },
+      "snippets": {
+         "enabled": false
+      },
+      "system": {
+         "enabled": false
+      },
+      "theme": {
+         "enabled": false
+      },
+      "wm": {
+         "enabled": false
+      }
+   }
+}

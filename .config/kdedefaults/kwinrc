@@ -1,0 +1,7 @@
+[TabBox]
+LayoutName=thumbnail_seven
+
+[org.kde.kdecoration2]
+NoPlugin=false
+library=org.smod.smod
+theme=Breeze
