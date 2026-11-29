@@ -75,6 +75,11 @@ those up and run it again. `--system` also needs sudo for:
   (holds the `plasma` and `qt6` groups, see below)
 - `/etc/sddm.conf.d/kde_settings.conf` (Vista login theme, cursor, Segoe UI font) and the
   theme's `theme.conf.user` (clock, startup animation)
+- `/etc/sddm.conf.d/10-wayland.conf` (login screen on KWin Wayland, see
+  [Login screen on Wayland](#login-screen-on-wayland)) and a copy of
+  `~/.config/kwinoutputconfig.json` for the login screen. On a fresh install that file
+  only exists after the first Plasma login, so run
+  `sudo sh ~/dotfiles/system/sddm-wayland-greeter.sh sync` once after it.
 
 Without `--system` it only stows.
 
@@ -137,6 +142,45 @@ Current patches:
 
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
+
+## Login screen on Wayland
+
+SDDM runs its login screen on KWin Wayland instead of Xorg
+(`system/etc/sddm.conf.d/10-wayland.conf`). The Vista theme works the same on both.
+
+**Why:** with the X11 login screen, the Plasma loading splash never showed. Logging in
+went black screen, then monitor off, then desktop, and the startup sound got lost too
+(the monitor's speakers are the default output, over DisplayPort). A `drm.debug` capture
+showed the cause: when the login screen's Xorg exits, it deletes the framebuffer that is
+still on screen, so the kernel switches the display off (`Disabling [CRTC] because [FB]
+is removed`, then puts the monitor to sleep). Plasma's KWin then has to bring the
+DisplayPort link up from scratch, and the monitor takes about 2 s to come back, which is
+longer than the splash lasts. KWin exits with `drmModeCloseFB`, which leaves its last
+frame on screen, so a KWin login screen hands over without a blackout.
+
+Matching the refresh rate and colour depth alone did **not** fix it (the display was
+being switched off, not just changed). They're still worth keeping equal on both sides,
+so the handoff doesn't need a modeset either.
+
+`system/sddm-wayland-greeter.sh` (run with sudo):
+
+| Command | What it does |
+| --- | --- |
+| `on` | installs `10-wayland.conf` and runs `sync`. Reboot afterwards. `install.sh --system` runs it. |
+| `sync` | copies `~/.config/kwinoutputconfig.json` (resolution, refresh rate, colour depth) to `/var/lib/sddm/.config/`, so the login screen uses the same display settings as Plasma. Run it after changing display settings, or use "Apply Plasma Settings" in System Settings > Login Screen. |
+| `off` | removes `10-wayland.conf` (back to the X11 login screen). Reboot afterwards. |
+
+If the login screen ever fails to start: Ctrl+Alt+F2, log in on the text console, run
+`sudo sh ~/dotfiles/system/sddm-wayland-greeter.sh off`, reboot.
+
+Display settings on this machine (Acer VG270 V on DP-1, kept in
+`~/.config/kwinoutputconfig.json`, not tracked): 1920×1080 at 143.85 Hz, the monitor's
+preferred mode (165 Hz is its overclock mode), and max bpc 8. These were set while
+tracking the bug down and kept because they look the same. Change them with
+`kscreen-doctor output.DP-1.mode.<id>` / `output.DP-1.maxbpc.<n>`, then `sync`.
+
+With the Wayland login screen the Plasma session starts on VT 2 (the login screen keeps
+VT 1). That's normal. The startup sound still doesn't play; not looked into.
 
 ## Layout notes
 

@@ -3,7 +3,7 @@
 # (outside ~) in place.
 #   ./install.sh            stow into ~ (dry run first; stops on conflicts)
 #   ./install.sh --system   also install the system/ files with sudo (pacman hold,
-#                           login screen settings)
+#                           login screen settings, Wayland greeter)
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -35,4 +35,6 @@ fi
 sudo install -Dm644 system/etc/sddm.conf.d/kde_settings.conf /etc/sddm.conf.d/kde_settings.conf
 sudo install -Dm644 system/usr/share/sddm/themes/vista-theme-mod/theme.conf.user \
     /usr/share/sddm/themes/vista-theme-mod/theme.conf.user
+# SDDM greeter on KWin Wayland (no monitor blackout at login) + display settings sync
+sudo sh system/sddm-wayland-greeter.sh on
 echo "System files installed."
