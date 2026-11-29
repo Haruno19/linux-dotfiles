@@ -79,9 +79,28 @@ function checkPlacement() {
     if (orbs().some(misplaced)) settle.start();
 }
 
+// --- 3. orb drawn before the panel (Surface) --------------------------------
+// At login, and after a plasmashell restart, the orb window is created before
+// the panel's. On the Surface (1.45 scaling) its window then has the right
+// geometry but the orb is drawn too low inside it, so misplaced() can't see
+// it. Recreate it once after the panel has appeared and settled.
+const afterPanel = new QTimer();
+afterPanel.singleShot = true;
+afterPanel.interval = 3000;
+afterPanel.timeout.connect(function () {
+    if (orbs().length === 0) return;
+    stickOutOrb(false);
+    restore.start();
+});
+
+function isPanel(w) {
+    return w.dock && /plasmashell/.test(w.resourceClass);
+}
+
 // --- wiring -----------------------------------------------------------------
 
 function watch(w) {
+    if (isPanel(w)) afterPanel.start();
     if (isOrb(w)) {
         w.frameGeometryChanged.connect(checkPlacement);
         w.outputChanged.connect(checkPlacement);
