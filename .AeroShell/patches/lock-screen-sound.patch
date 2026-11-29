@@ -1,0 +1,32 @@
+diff --git a/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml b/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml
+index 0a9d532d..4b97fc17 100644
+--- a/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml
++++ b/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml
+@@ -172,7 +172,8 @@ Item {
+     // END LOGIN SOUND HACK
+ 
+     Component.onCompleted: {
+-        executable.exec("kreadconfig6 --file ~/.config/kdeglobals --group Sounds --key Theme");
++        // --file takes a config name: a "~/..." path is not expanded (no shell), so this read nothing and fell back to Ocean
++        executable.exec("kreadconfig6 --file kdeglobals --group Sounds --key Theme");
+         root.resetFocus();
+         keepActiveTimer.running = true;
+     }
+@@ -193,7 +194,16 @@ Item {
+     Timer {
+         id: quitDelay
+         interval: 100
+-        onTriggered: Qt.quit();
++        // The unlock sound dies with the greeter: let it finish (for at most 2 s more)
++        property int waited: 0
++        onTriggered: {
++            if (lockSuccess.playing && waited < 2000) {
++                waited += interval;
++                restart();
++                return;
++            }
++            Qt.quit();
++        }
+     }
+ 
+     SequentialAnimation {

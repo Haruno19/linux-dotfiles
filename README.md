@@ -173,7 +173,18 @@ Current patches:
 - `black-user-frame.patch`: black glass for the user picture's frame in the start menu
   (`user-frame.png`) and on the lock screen (`pfp/user.png`). The ring around the picture
   was blue-gray (cyan edges in the menu). Now it's dark, and the gloss over the picture is
-  unchanged.
+  unchanged. The lock screen's frame is the same image as the login screen's, so it's
+  the same file as `black-login-user-frame.patch` makes (with VTP's original shadow).
+- `black-lock-screen-buttons.patch`: the black glass from the login and Ctrl+Alt+Del
+  screens on the lock screen (Win+L) too: its arrow (`login-*.png`, the same images as
+  the login screen's) and its Switch User / Accessibility buttons (`images/button.svg`,
+  the same file as the shell's `svgs/button.svg`).
+- `lock-screen-sound.patch`: the logon sound when you unlock. The lock screen reads the
+  sound theme with `kreadconfig6 --file ~/.config/kdeglobals`, but the `~` isn't
+  expanded (no shell), so it read nothing and played Ocean's 2 s login sound instead of
+  Vista's. It also quit about 1.1 s after the password was accepted, which cut that sound
+  off. Now it reads `--file kdeglobals`, and it waits for the sound to end (at most 2 s
+  more) before quitting.
 - `black-login-user-frame.patch`: the same frame on the login screen
   (`Assets/user/normal.png`). Only the ring changes; the soft drop shadow around it is
   VTP's original. The small frames for the user list (several users only)
