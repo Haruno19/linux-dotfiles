@@ -24,5 +24,14 @@ titlematch=1
 wmclass=qml
 wmclassmatch=2
 
+[4]
+Description=START_MENU_AVATAR_RULES
+acceptfocus=false
+acceptfocusrule=2
+title=aeroshell-floatingavatar
+titlematch=1
+wmclass=plasmashell
+wmclassmatch=2
+
 [General]
-Order=1,2,3
+Order=1,2,3,4
