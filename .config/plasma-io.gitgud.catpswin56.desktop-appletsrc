@@ -23,8 +23,8 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=391
-popupWidth=411
+popupHeight=0
+popupWidth=0
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
 DialogHeight=540
@@ -50,7 +50,7 @@ DialogWidth=720
 [Containments][2][Applets][4][Configuration][General]
 extraPadding=true
 hoverFadeAnim=true
-launcherUrls=file:///home/haru/.local/share/applications/helium.desktop,file:///usr/share/applications/org.kde.dolphin.desktop,file:///usr/share/applications/com.microsoft.VSCode.desktop,file:///home/haru/.local/share/applications/com.mitchellh.ghostty.desktop
+launcherUrls=file:///home/haru/.local/share/applications/helium.desktop,file:///usr/share/applications/org.kde.dolphin.desktop,file:///home/haru/.local/share/applications/com.mitchellh.ghostty.desktop,file:///usr/share/applications/com.microsoft.VSCode.desktop
 
 [Containments][2][Applets][5]
 immutability=1
@@ -115,6 +115,10 @@ plugin=org.kde.plasma.brightness
 immutability=1
 plugin=org.kde.kscreen
 
+[Containments][2][Applets][7][Applets][26]
+immutability=1
+plugin=io.gitgud.catpswin56.battery
+
 [Containments][2][Applets][7][Applets][8]
 immutability=1
 plugin=io.gitgud.catpswin56.volume
@@ -131,7 +135,7 @@ DialogHeight=540
 DialogWidth=720
 
 [Containments][2][Applets][7][General]
-extraItems=io.gitgud.catpswin56.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,org.kde.plasma.manage-inputmethod,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller,org.kde.plasma.brightness,org.kde.kscreen
+extraItems=io.gitgud.catpswin56.battery,io.gitgud.catpswin56.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,org.kde.plasma.manage-inputmethod,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller,org.kde.plasma.brightness,org.kde.kscreen
 hiddenItems=vicinae,org.kde.plasma.brightness
 knownItems=org.kde.plasma.battery,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.notifications,io.gitgud.catpswin56.volume,io.gitgud.catpswin56.networkmanagement,io.gitgud.catpswin56.battery,org.kde.plasma.manage-inputmethod,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.clipboard,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.mediacontroller,org.kde.kscreen
 
