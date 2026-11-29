@@ -175,7 +175,8 @@ Current patches:
   was blue-gray (cyan edges in the menu). Now it's dark, and the gloss over the picture is
   unchanged.
 - `black-login-user-frame.patch`: the same frame on the login screen
-  (`Assets/user/normal.png`). The small frames for the user list (several users only)
+  (`Assets/user/normal.png`). Only the ring changes; the soft drop shadow around it is
+  VTP's original. The small frames for the user list (several users only)
   are left as they are.
 - `vistastart-avatar-first-open.patch`: the start menu's floating user picture is its own
   Notification-type window, and KWin's sliding-notifications effect animates its moves.
@@ -183,7 +184,10 @@ Current patches:
   through a few wrong values (above the screen, then at y=0) in about 100 ms. The picture
   was shown at the first of these, so it slid in from the top-left corner. Now it's shown
   only once the menu has a real size and position, and it's centered on its fixed 64 px
-  size (its window is 1 px wide until first shown).
+  size (its window is 1 px wide until first shown). Showing it later made its window
+  appear after the menu's, and it took focus from the menu, which then closed at once
+  (it hides when it loses focus). A `kwinrulesrc` rule (`START_MENU_AVATAR_RULES`)
+  stops that window from taking focus.
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
 - `splash-no-early-fade.patch`: the login splash ("Welcome") stays up until the desktop
@@ -219,7 +223,7 @@ so the handoff doesn't need a modeset either.
 | Command | What it does |
 | --- | --- |
 | `on` | installs `10-wayland.conf` and runs `sync`. Reboot afterwards. `install.sh --system` runs it. |
-| `sync` | copies `~/.config/kwinoutputconfig.json` (resolution, refresh rate, colour depth) to `/var/lib/sddm/.config/`, so the login screen uses the same display settings as Plasma. Run it after changing display settings, or use "Apply Plasma Settings" in System Settings > Login Screen. |
+| `sync` | copies `~/.config/kwinoutputconfig.json` (resolution, refresh rate, colour depth) to `/var/lib/sddm/.config/`, so the login screen uses the same display settings as Plasma, and writes your cursor theme and size (`~/.config/kcminputrc`) to the `sddm` user's `kcminputrc`. Run it after changing display settings or the cursor, or use "Apply Plasma Settings" in System Settings > Login Screen. |
 | `off` | removes `10-wayland.conf` (back to the X11 login screen). Reboot afterwards. |
 
 If the login screen ever fails to start: Ctrl+Alt+F2, log in on the text console, run
@@ -234,11 +238,15 @@ tracking the bug down and kept because they look the same. Change them with
 With the Wayland login screen the Plasma session starts on VT 2 (the login screen keeps
 VT 1). That's normal. The startup sound still doesn't play; not looked into. The splash itself is fixed by `splash-no-early-fade.patch` (below).
 
-The login screen's cursor is `CursorTheme=` in `system/etc/sddm.conf.d/kde_settings.conf`
-(`vista-aero-drop`, the same as the desktop's `kcminputrc`). The theme must be installed
-system-wide in `/usr/share/icons`, since the login screen runs as the `sddm` user. If it
-isn't, KWin logs `Failed to load cursor theme` and falls back to the default cursor.
-SDDM reads its config only when it starts, so a change here shows up after a reboot.
+The login screen's cursor (`vista-aero-drop`, the same as the desktop's `kcminputrc`) is set
+in two places. The greeter's KWin reads `CursorTheme=` from
+`system/etc/sddm.conf.d/kde_settings.conf` only together with `CursorSize=`; otherwise it
+uses the `sddm` user's own `/var/lib/sddm/.config/kcminputrc`, which `sync` above writes.
+(A stale one there named an uninstalled theme, so the login screen fell back to Breeze's
+black cursor.) The theme must be installed system-wide in `/usr/share/icons`, since the login
+screen runs as the `sddm` user. If it isn't, KWin logs `Failed to load cursor theme` (see
+`journalctl -b | grep "cursor theme"`). SDDM reads its config only when it starts, so a
+change here shows up after a reboot.
 
 ## Layout notes
 
