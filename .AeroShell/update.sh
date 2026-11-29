@@ -15,6 +15,11 @@
 # shown as a changelog in their own section, and only installed if you type
 # "update". The one exception is a new Plasma major/minor version (e.g. 6.8 -> 6.9),
 # which needs VTP's branch for that version; that also asks you first.
+#
+# The VTP source is a set of git submodules of ~/dotfiles (see vtp-setup.sh), so
+# after every successful build the installed commits are recorded there: the
+# dotfiles repo always pins the VTP version that is installed and works with
+# ~/.AeroShell/patches.
 
 VTP="$HOME/.AeroShell/vistathemeplasma"
 HOLD_CONF=/etc/pacman.d/aeroshell-hold.conf
@@ -34,8 +39,9 @@ REPOS=(. repos/*/)
 vtp_changelog() {
     local d name n
     for d in "${REPOS[@]}"; do
-        git -C "$d" rev-parse --abbrev-ref '@{u}' &>/dev/null || continue
+        git -C "$d" config "branch.$(git -C "$d" branch --show-current).remote" >/dev/null || continue
         timeout 60 git -C "$d" fetch --quiet 2>/dev/null || continue
+        git -C "$d" rev-parse --verify --quiet '@{u}' >/dev/null || continue
         n=$(git -C "$d" rev-list --count --no-merges 'HEAD..@{u}' 2>/dev/null)
         [ "${n:-0}" -gt 0 ] || continue
         name=$(basename "$(realpath "$d")")
@@ -73,8 +79,8 @@ offer_vtp_update() {
 
 # rebuild pinned|pull
 #   pinned: build exactly the VTP commits checked out now. VTP's install.sh runs
-#           `git pull` in each component, so it runs with a `git` wrapper that
-#           skips pulls.
+#           `git pull` and `git checkout <branch>` in each component, so it runs
+#           with a `git` wrapper that skips both.
 #   pull:   pull new VTP code first (only after you typed "update").
 rebuild() {
     local how=${1:-pinned}
@@ -99,7 +105,7 @@ rebuild() {
         git pull || exit 1
     else
         say "Rebuilding your current VistaThemePlasma version (no new VTP code)."
-        printf '#!/bin/bash\n[ "$1" = pull ] && { echo "(AeroShell: kept at its current version)"; exit 0; }\nexec /usr/bin/git "$@"\n' > "$shim/git"
+        printf '#!/bin/bash\ncase "$1" in pull|checkout) echo "(AeroShell: kept at its current version)"; exit 0 ;; esac\nexec /usr/bin/git "$@"\n' > "$shim/git"
         chmod +x "$shim/git"
     fi
 
@@ -136,7 +142,34 @@ rebuild() {
     fi
     # Make sure ldconfig can't pick the stock libplasma over VTP's patched one
     "$HOME/.AeroShell/fix-libplasma.sh"
+    # This version builds and works with the patches: pin it in ~/dotfiles
+    if [ -L "$VTP" ] && [ -x "$HOME/.AeroShell/vtp-setup.sh" ]; then
+        "$HOME/.AeroShell/vtp-setup.sh" record
+    fi
     say "Rebuild finished. Log out and back in."
+}
+
+# Move every VTP repo that follows the current Plasma branch to the branch for
+# the new Plasma version (only repos that have that branch upstream), so the
+# build that follows uses it. Also updates the branch in ~/dotfiles/.gitmodules.
+switch_branch() {
+    local from=$1 to=$2 d depth mod
+    for d in "${REPOS[@]}"; do
+        [ "$(git -C "$d" branch --show-current)" = "$from" ] || continue
+        git -C "$d" ls-remote --exit-code --heads origin "$to" >/dev/null || continue
+        depth=(); [ "$(git -C "$d" rev-parse --is-shallow-repository)" = true ] && depth=(--depth 1)
+        git -C "$d" fetch -q "${depth[@]}" origin "+refs/heads/$to:refs/remotes/origin/$to" || return 1
+        git -C "$d" checkout -q -B "$to" "origin/$to" || return 1
+        git -C "$d" config --get-all remote.origin.fetch | grep -qE "refs/heads/(\*|$to):" \
+            || git -C "$d" config --add remote.origin.fetch "+refs/heads/$to:refs/remotes/origin/$to"
+        git -C "$d" config "branch.$to.remote" origin
+        git -C "$d" config "branch.$to.merge" "refs/heads/$to"
+        mod="$(realpath --relative-to="$HOME/dotfiles" "$(realpath "$d")")"
+        if [ -f "$HOME/dotfiles/.gitmodules" ] && git -C "$HOME/dotfiles" config -f .gitmodules "submodule.$mod.path" >/dev/null; then
+            git -C "$HOME/dotfiles" config -f .gitmodules "submodule.$mod.branch" "$to"
+        fi
+        say "$(basename "$(realpath "$d")") is now on $to."
+    done
 }
 
 # --- modes --------------------------------------------------------------------
@@ -225,9 +258,9 @@ rm -f "$tmpconf"
 
 # 5. Rebuild
 if [ "$how" = switch ]; then
-    git fetch origin "$target" && git checkout "$target" || exit 1
-    rm -rf repos/libplasma   # shallow clone, can't switch branches; install.sh re-clones it
-    rebuild pull
+    # Everything is checked out at the new branch's tip; build exactly that
+    switch_branch "$current" "$target" || exit 1
+    rebuild pinned
 else
     rebuild "$how"
 fi

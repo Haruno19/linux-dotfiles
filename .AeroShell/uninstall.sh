@@ -87,6 +87,10 @@ rm -f "$HOME/.config/vistathemeplasmarc"
 
 echo
 echo "Done. Reboot (or at least log out and back in) to finish."
-echo "The source is still in $AERO; delete it with: rm -rf $AERO"
+if [ -L "$VTP" ]; then
+    echo "The VTP source stays in ~/dotfiles/vtp and ~/dotfiles/vtp-repos (git submodules of the dotfiles)."
+else
+    echo "The source is still in $AERO; delete it with: rm -rf $AERO"
+fi
 echo "Configs tracked in ~/dotfiles were only unlinked here; delete them from the repo (and commit)"
 echo "if you are done with VistaThemePlasma, otherwise a later \`stow .\` brings them back."

@@ -1,4 +1,4 @@
-# desktop-dotfiles
+# linux-dotfiles
 
 Arch Linux desktop dotfiles: KDE Plasma 6.8 (Wayland) themed with
 [VistaThemePlasma](https://github.com/aeroshell-desktop/vistathemeplasma), managed with
@@ -14,9 +14,10 @@ tracked files are links.
 ├── .AeroShell/                       VistaThemePlasma helper scripts + start orb
 ├── .config/                          Plasma/KWin/VTP configs and app configs
 ├── .local/share/                     .desktop overrides, KWin script, Dolphin toolbar
+├── vtp/, vtp-repos/ (not stowed)     VistaThemePlasma source, pinned git submodules
 ├── assets/          (not stowed)     custom icons, applied by hand / referenced by path
 ├── system/          (not stowed)     files outside ~ and package lists
-├── install.sh       (not stowed)     stow + optional system install
+├── install.sh       (not stowed)     fetch the VTP source, stow, optional system install
 └── .stowrc
 ```
 
@@ -56,8 +57,12 @@ bring them in here with `git pull origin desktop`.
 ### 1. Clone
 
 ```bash
-git clone https://github.com/Haruno19/desktop-dotfiles ~/dotfiles
+git clone https://github.com/Haruno19/linux-dotfiles ~/dotfiles
 ```
+
+The VistaThemePlasma source comes with it as git submodules (`vtp/`, `vtp-repos/`), pinned
+to the version that was installed and working. `install.sh` fetches it in step 3, so a plain
+clone is enough. The `surface` branch is the Surface laptop's version (`-b surface`).
 
 ### 2. Packages
 
@@ -75,28 +80,15 @@ yay -S --needed - < ~/dotfiles/system/packages/aur.txt
 The lists were made with `pacman -Qqen` / `pacman -Qqem`; refresh them before committing
 after installing something.
 
-### 3. Build VistaThemePlasma
-
-The theme is built from source, not packaged. The source clone goes next to the
-helper scripts in `~/.AeroShell` (stow links the scripts in; the clone itself isn't tracked):
-
-```bash
-mkdir -p ~/.AeroShell && git clone https://github.com/aeroshell-desktop/vistathemeplasma ~/.AeroShell/vistathemeplasma
-```
-
-```bash
-cd ~/.AeroShell/vistathemeplasma && CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) bash install.sh
-```
-
-Then follow its README for the SDDM session ("VistaThemePlasma" in the session list).
-
-### 4. Stow
+### 3. Stow
 
 ```bash
 cd ~/dotfiles && ./install.sh --system
 ```
 
-`install.sh` does a dry run first and stops if a real file is in the way (a fresh
+On the first run `install.sh` fetches the pinned VTP source (`.AeroShell/vtp-setup.sh init`;
+the big main repo and libplasma are fetched shallow). Then it does a dry run of the stow
+and stops if a real file is in the way (a fresh
 Plasma login creates `kdeglobals`, `kwinrc`, `plasmarc` and friends). Delete or back
 those up and run it again. `--system` also needs sudo for:
 
@@ -110,11 +102,20 @@ those up and run it again. `--system` also needs sudo for:
   only exists after the first Plasma login, so run
   `sudo sh ~/dotfiles/system/sddm-wayland-greeter.sh sync` once after it.
 
-Without `--system` it only stows.
+Without `--system` it only fetches and stows.
 
-### 5. After stowing
+### 4. Build VistaThemePlasma
 
-- `~/.AeroShell/fix-libplasma.sh` once, so `libPlasma.so.8` points at the VTP build.
+```bash
+~/.AeroShell/update.sh --rebuild
+```
+
+This builds exactly the pinned version with every patch in `.AeroShell/patches` (takes a
+while, asks for sudo), then runs `fix-libplasma.sh` so `libPlasma.so.8` points at the VTP
+build. VTP's own README has more about the SDDM session ("VistaThemePlasma" in the session list).
+
+### 5. After the build
+
 - `gh auth login`: the token file `.config/gh/hosts.yml` is not tracked.
 - Log out, pick the **VistaThemePlasma** session in SDDM, log in.
 
@@ -122,16 +123,47 @@ Without `--system` it only stows.
 
 ## VistaThemePlasma maintenance
 
-All in `~/.AeroShell` (scripts tracked here, the source clone is not):
+All in `~/.AeroShell` (scripts tracked here; the source too, see below):
 
 | Script | What it does |
 | --- | --- |
 | `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held: lifts the hold for one upgrade and rebuilds the **VTP version you have now** against them (no new VTP code). New VTP commits are never installed on their own: they show up as a changelog in a yellow "VISTATHEMEPLASMA UPDATE AVAILABLE" box, and are only pulled and built if you type `update` (Enter keeps your version). A new Plasma minor version (e.g. 6.9) needs VTP's branch for it, so it asks the same way and otherwise keeps Plasma held. `--vtp` only checks VTP for updates; `--rebuild` rebuilds your current version. `AERO_JOBS=8` limits build jobs (default: all threads). Keeps a custom login-screen wallpaper, which VTP's install would otherwise reset. |
+| `vtp-setup.sh` | Keeps the VTP source as submodules of this repo. `adopt` turns an existing clone into them (once per machine), `init` fetches them after a fresh clone (`install.sh` runs it), `record` commits the commits that are checked out (`update.sh` runs it after every successful build). |
 | `fix-libplasma.sh` | Points `libPlasma.so.8` back at the VTP build after `ldconfig` re-points it at the stock one (breaks the start menu). `update.sh` runs it after each rebuild. |
 | `shutdown-dialog.sh` | Vista's "Shut Down Windows" dialog (`shutdown-dialog/ShutdownDialog.qml`): Switch user, Log off, Lock, Restart, Sleep, Hibernate, Shut down. The start menu's power button opens it (see the patches below). `--dry-run` only prints the choice. A `kwinrulesrc` rule keeps it centered and on top. |
 | `orb-fix.sh` | Puts the floating start orb back on the taskbar by hand (the KWin script below does it automatically). |
 | `rollback.sh` | `snapshot` / `restore` of the Plasma look from before VTP. |
 | `uninstall.sh` | Removes VTP, reinstalls stock `libplasma`, removes the hold and the extras. |
+
+### VTP source, pinned
+
+VTP is ten git repos: the main one (GitHub) and nine components (gitgud.io: libplasma,
+aeroshell-workspace, aeroshell-kwin-components, smod, uac-polkit-agent, aeroshell-sddm-kcm,
+icons, sounds, the WMP toolbar). All of them are submodules here:
+
+```
+~/dotfiles/vtp                  main repo           ~/.AeroShell/vistathemeplasma -> ../dotfiles/vtp
+~/dotfiles/vtp-repos/<name>     components          ~/dotfiles/vtp/repos -> ../vtp-repos
+```
+
+VTP's own `install.sh` clones its components into `repos/` inside the main repo (gitignored
+there), so they can't be submodules inside it; the `repos` link points it at `vtp-repos/`.
+Each submodule stays on its branch (`branch =` in `.gitmodules`) with its upstream set, so
+the changelog and `update` work. Build output, logs and the link are ignored
+(`ignore = untracked`).
+
+The commits recorded here are always a version that built and works with the patches:
+`update.sh` only records after a successful build (a VTP update, a Plasma branch switch,
+or a rebuild). It commits locally; push with `git -C ~/dotfiles push`. A pinned rebuild
+runs VTP's `install.sh` with a `git` wrapper that skips its `git pull` and
+`git checkout <branch>`, so it builds exactly what is checked out.
+
+The pins point at upstream. If upstream deletes a repo or rewrites a branch, a fresh clone
+can't fetch it any more (the machines that have it keep their copy).
+
+**On the Surface:** after pulling this, run `~/.AeroShell/vtp-setup.sh adopt` once. It moves
+that machine's existing clone in (keeping exactly its commits, which may differ from the
+desktop's), then commits them on the `surface` branch.
 
 The `yay()` function in `.zshrc` sends plain `yay` / `yay -Syu` through `update.sh --auto`.
 `command yay -Syu` skips it. The pacman hold only lets Plasma/Qt update through `update.sh`,

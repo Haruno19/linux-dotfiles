@@ -1,13 +1,24 @@
 #!/bin/bash
 # Link these dotfiles into ~ with GNU Stow, and optionally put the system files
 # (outside ~) in place.
-#   ./install.sh            stow into ~ (dry run first; stops on conflicts)
+#   ./install.sh            fetch the pinned VTP source (first run), then stow into ~
+#                           (dry run first; stops on conflicts)
 #   ./install.sh --system   also install the system/ files with sudo (pacman hold,
 #                           login screen settings)
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
 command -v stow >/dev/null || { echo "Install stow first: sudo pacman -S stow"; exit 1; }
+
+# VistaThemePlasma source: the pinned submodules (vtp/, vtp-repos/). On a machine
+# that already has a VTP clone, move that one in; otherwise fetch them once.
+if [ -f .gitmodules ] && [ ! -e vtp/.git ]; then
+    if [ -d "$HOME/.AeroShell/vistathemeplasma/.git" ] && [ ! -L "$HOME/.AeroShell/vistathemeplasma" ]; then
+        bash .AeroShell/vtp-setup.sh adopt
+    else
+        bash .AeroShell/vtp-setup.sh init
+    fi
+fi
 
 if ! stow -n . 2>/tmp/stow-check.$$; then
     cat /tmp/stow-check.$$; rm -f /tmp/stow-check.$$
