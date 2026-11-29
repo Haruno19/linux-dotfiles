@@ -1,0 +1,18 @@
+diff --git a/plasma/look-and-feel/authuiVista/contents/splash/Splash.qml b/plasma/look-and-feel/authuiVista/contents/splash/Splash.qml
+index b91e0063..827b551e 100644
+--- a/plasma/look-and-feel/authuiVista/contents/splash/Splash.qml
++++ b/plasma/look-and-feel/authuiVista/contents/splash/Splash.qml
+@@ -37,7 +37,12 @@ Item {
+     property var stage
+     onStageChanged: {
+         // stage is a string in aeroshell-splash
+-        if (stage === 5 || stage === "aeroShellLoaded") {
++        // AeroShell dotfiles patch: no fade on stage 5 under Plasma's ksplashqml.
++        // There stage 5 is "ksmserver", which arrives right after the splash
++        // appears, so the splash faded to black almost at once and the screen
++        // stayed black until ksplashqml quit on stage 6 ("desktop"). Without the
++        // fade, the splash stays up until the desktop is ready.
++        if (stage === "aeroShellLoaded") {
+             fadeExit.start();
+         }
+     }

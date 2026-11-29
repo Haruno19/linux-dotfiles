@@ -139,6 +139,11 @@ Current patches:
   at once (as in Vista).
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
+- `splash-no-early-fade.patch`: the login splash ("Welcome") stays up until the desktop
+  is ready. VTP's splash fades to black on stage 5, which was written for VTP's own
+  `aeroshell-splash`. Under Plasma's `ksplashqml`, stage 5 is `ksmserver` and arrives
+  right after the splash appears, so it faded to black almost at once. `ksplashqml`
+  quits by itself on stage 6 (`desktop`).
 
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
@@ -180,7 +185,7 @@ tracking the bug down and kept because they look the same. Change them with
 `kscreen-doctor output.DP-1.mode.<id>` / `output.DP-1.maxbpc.<n>`, then `sync`.
 
 With the Wayland login screen the Plasma session starts on VT 2 (the login screen keeps
-VT 1). That's normal. The startup sound still doesn't play; not looked into.
+VT 1). That's normal. The startup sound still doesn't play; not looked into. The splash itself is fixed by `splash-no-early-fade.patch` (below).
 
 ## Layout notes
 
