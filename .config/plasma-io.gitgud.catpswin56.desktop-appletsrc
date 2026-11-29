@@ -23,7 +23,7 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=391
+popupHeight=463
 popupWidth=411
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
@@ -146,7 +146,7 @@ AppletOrder=22;4;5;6;7;15
 [Containments][25]
 ItemGeometries-1920x1080=
 ItemGeometriesHorizontal=
-activityId=ad5f4cc0-4643-426a-8afc-e5db0cdeada9
+activityId=d74b6ea8-dade-496f-a677-85df0de3b076
 formfactor=0
 immutability=1
 lastScreen=0
