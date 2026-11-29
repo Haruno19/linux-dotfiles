@@ -57,7 +57,21 @@ let attempts = 0;
 const restore = new QTimer();
 restore.singleShot = true;
 restore.interval = 500;
-restore.timeout.connect(function () { stickOutOrb(true); });
+restore.timeout.connect(function () { stickOutOrb(true); ensure.start(); });
+
+// The "on" call is lost when plasmashell restarts (or is still starting) in
+// those 500 ms, which leaves stickOutOrb off: the orb is then drawn inside the
+// panel, cut to its height. Keep turning it back on until an orb exists.
+let ensureTries = 0;
+const ensure = new QTimer();
+ensure.singleShot = true;
+ensure.interval = 3000;
+ensure.timeout.connect(function () {
+    if (orbs().length > 0) { ensureTries = 0; return; }
+    if (++ensureTries > 10) { ensureTries = 0; return; }
+    stickOutOrb(true);
+    ensure.start();
+});
 
 // Wait for things to settle (a new orb is created at 0,0 and moved a moment
 // later), then fix only if an orb is still out of place.
