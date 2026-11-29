@@ -1,8 +1,8 @@
 diff --git a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
-index d13712f4..a9867dc9 100755
+index d13712f4..5cbce68e 100755
 --- a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
 +++ b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
-@@ -72,6 +72,17 @@ PlasmaCore.Dialog {
+@@ -72,6 +72,16 @@ PlasmaCore.Dialog {
      property bool searching: (searchField.text != "")
      property bool showingAllPrograms: false
      property bool firstTimePopup: false // To make sure the user icon is displayed properly.
@@ -11,8 +11,7 @@ index d13712f4..a9867dc9 100755
 +    // position, then slides it into place. Keep the picture transparent for that first
 +    // move; the window is already in place on every later open.
 +    property bool avatarSettled: false
-+    Timer {
-+        id: avatarSettleTimer
++    property Timer avatarSettleTimer: Timer {
 +        interval: 350
 +        onTriggered: root.avatarSettled = true
 +    }
@@ -20,7 +19,7 @@ index d13712f4..a9867dc9 100755
  
      property int animationDuration: Plasmoid.configuration.enableAnimations ? Kirigami.Units.longDuration*1.5 : 0
  
-@@ -106,9 +117,22 @@ PlasmaCore.Dialog {
+@@ -106,9 +116,22 @@ PlasmaCore.Dialog {
  	function setFloatingAvatarPosition()  {
  		// It's at this point where everything actually gets properly initialized and we don't have to worry about
  		// random unpredictable values, so we can safely allow the popup icon to show up.
@@ -46,7 +45,7 @@ index d13712f4..a9867dc9 100755
  	}
  
      onVisibleChanged: {
-@@ -281,12 +305,14 @@ PlasmaCore.Dialog {
+@@ -281,12 +304,14 @@ PlasmaCore.Dialog {
  				title: "aeroshell-floatingavatar"
  				backgroundHints: PlasmaCore.Types.NoBackground // To prevent the dialog background SVG from being rendered, we want a fully transparent window.
  
