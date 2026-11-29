@@ -1,8 +1,6 @@
-[General]
-ocrLanguages=afr
-
 [ImageSave]
-lastImageSaveLocation=file:///home/haru/Pictures/Screenshots/
+lastImageSaveAsLocation=file:///home/haru/Pictures/Screenshots/Screenshot_20261129_210447.png
+lastImageSaveLocation=file:///home/haru/Pictures/Screenshots/Screenshot_20261129_210447.png
 translatedScreenshotsFolder=Screenshots
 
 [VideoSave]

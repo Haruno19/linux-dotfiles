@@ -1,0 +1,95 @@
+{
+  "manifest_version": 3,
+  "name": "Aero Black",
+  "version": "1.0",
+  "description": "Near-black frame and toolbar, grey accents.",
+  "theme": {
+    "colors": {
+      "frame": [
+        20,
+        20,
+        20
+      ],
+      "frame_inactive": [
+        28,
+        28,
+        28
+      ],
+      "frame_incognito": [
+        14,
+        14,
+        14
+      ],
+      "frame_incognito_inactive": [
+        20,
+        20,
+        20
+      ],
+      "toolbar": [
+        32,
+        32,
+        32
+      ],
+      "toolbar_text": [
+        236,
+        236,
+        236
+      ],
+      "toolbar_button_icon": [
+        220,
+        220,
+        220
+      ],
+      "tab_text": [
+        240,
+        240,
+        240
+      ],
+      "tab_background_text": [
+        165,
+        165,
+        165
+      ],
+      "tab_background_text_inactive": [
+        140,
+        140,
+        140
+      ],
+      "bookmark_text": [
+        228,
+        228,
+        228
+      ],
+      "omnibox_background": [
+        16,
+        16,
+        16
+      ],
+      "omnibox_text": [
+        236,
+        236,
+        236
+      ],
+      "ntp_background": [
+        20,
+        20,
+        20
+      ],
+      "ntp_text": [
+        236,
+        236,
+        236
+      ],
+      "ntp_link": [
+        200,
+        200,
+        200
+      ],
+      "ntp_header": [
+        32,
+        32,
+        32
+      ]
+    }
+  }
+}
