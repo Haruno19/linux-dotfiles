@@ -23,8 +23,8 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=0
-popupWidth=0
+popupHeight=391
+popupWidth=411
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
 DialogHeight=540
@@ -35,6 +35,7 @@ customButtonImage=file:///home/haru/.AeroShell/start-orb.png
 disableSleep=true
 enableAnimations=true
 favoritesPortedToKAstats=true
+numberRows=3
 showDefaultEmailApp=false
 sidePanelVisibility={"Home directory":1,"Documents":1,"Computer":1,"Control Panel":1}
 stickOutOrb=true
