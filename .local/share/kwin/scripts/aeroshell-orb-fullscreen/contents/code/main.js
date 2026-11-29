@@ -7,8 +7,9 @@
 //
 // 2. Put it back when it gets dropped at the top-left corner (VTP Wayland issue
 //    #5). That happens after a screen unlock, or when the monitor sleeps and
-//    reconnects. A correctly placed orb sits flush with the bottom of its
-//    screen; when it isn't, toggle VistaStart's "stickOutOrb" off and on through
+//    reconnects, and it can also end up too low after a plasmashell restart.
+//    A correctly placed orb sits flush with the bottom of its screen; when it
+//    isn't, toggle VistaStart's "stickOutOrb" off and on through
 //    plasmashell, which recreates the orb in place (same as ~/.AeroShell/orb-fix.sh).
 
 const ORB_CAPTION = "__AEROSHELL_STARTBUTTON";
@@ -36,7 +37,8 @@ function updateOpacity() {
 function misplaced(w) {
     if (!w.output) return false;               // no screen (monitor asleep): wait
     const screen = w.output.geometry;
-    return screen.bottom - w.frameGeometry.bottom > 8;
+    // too high (dropped at the top-left) or too low (seen after a plasmashell restart)
+    return Math.abs(screen.bottom - w.frameGeometry.bottom) > 8;
 }
 
 function stickOutOrb(state) {

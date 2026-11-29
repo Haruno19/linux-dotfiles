@@ -109,9 +109,10 @@ The `yay()` function in `.zshrc` sends plain `yay` / `yay -Syu` through `update.
 because an upgrade without a rebuild breaks VTP's KWin effects and libplasma patches.
 
 `.local/share/kwin/scripts/aeroshell-orb-fullscreen` (enabled in `kwinrc` `[Plugins]`)
-hides the orb while a fullscreen window is active, and recreates it when it gets dropped
-at the top-left corner (VTP Wayland issue #5: after an unlock, or when the monitor
-sleeps and reconnects).
+hides the orb while a fullscreen window is active, and recreates it when it isn't flush
+with the bottom of its screen. That happens when it gets dropped at the top-left corner
+(VTP Wayland issue #5: after an unlock, or when the monitor sleeps and reconnects), or
+when it sits too low after a plasmashell restart.
 
 `.local/share/kwin/effects/aeroshell-orb-elevate` (enabled the same way) keeps the orb
 above the panel while the Slide effect switches desktops. Slide draws the panel over
@@ -146,8 +147,11 @@ Current patches:
   are left as they are.
 - `vistastart-avatar-first-open.patch`: the start menu's floating user picture is its own
   Notification-type window, and KWin's sliding-notifications effect animates its moves.
-  On the first open of a session it appeared at 0,0 before being placed, so it slid in
-  from the top-left corner. Now it's shown only once it has been placed.
+  On the first open of a session the menu has no size yet, and its position settles
+  through a few wrong values (above the screen, then at y=0) in about 100 ms. The picture
+  was shown at the first of these, so it slid in from the top-left corner. Now it's shown
+  only once the menu has a real size and position, and it's centered on its fixed 64 px
+  size (its window is 1 px wide until first shown).
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
 - `splash-no-early-fade.patch`: the login splash ("Welcome") stays up until the desktop
