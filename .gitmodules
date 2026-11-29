@@ -1,0 +1,52 @@
+[submodule "vtp"]
+	path = vtp
+	url = https://github.com/aeroshell-desktop/vistathemeplasma
+	branch = Plasma/6.8
+	shallow = true
+	ignore = untracked
+[submodule "vtp-repos/aeroshell-kwin-components"]
+	path = vtp-repos/aeroshell-kwin-components
+	url = https://gitgud.io/aeroshell/aeroshell-kwin-components.git
+	branch = Plasma/6.8
+	ignore = untracked
+[submodule "vtp-repos/aeroshell-sddm-kcm"]
+	path = vtp-repos/aeroshell-sddm-kcm
+	url = https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git
+	branch = master
+	ignore = untracked
+[submodule "vtp-repos/aeroshell-workspace"]
+	path = vtp-repos/aeroshell-workspace
+	url = https://gitgud.io/aeroshell/aeroshell-workspace.git
+	branch = Plasma/6.8
+	ignore = untracked
+[submodule "vtp-repos/libplasma"]
+	path = vtp-repos/libplasma
+	url = https://gitgud.io/aeroshell/libplasma.git
+	branch = Plasma/6.8
+	shallow = true
+	ignore = untracked
+[submodule "vtp-repos/smod"]
+	path = vtp-repos/smod
+	url = https://gitgud.io/aeroshell/smod.git
+	branch = Plasma/6.8
+	ignore = untracked
+[submodule "vtp-repos/uac-polkit-agent"]
+	path = vtp-repos/uac-polkit-agent
+	url = https://gitgud.io/aeroshell/uac-polkit-agent.git
+	branch = Plasma/6.8
+	ignore = untracked
+[submodule "vtp-repos/vistathemeplasma-icons"]
+	path = vtp-repos/vistathemeplasma-icons
+	url = https://gitgud.io/aeroshell/vtp/vistathemeplasma-icons
+	branch = master
+	ignore = untracked
+[submodule "vtp-repos/vistathemeplasma-sounds"]
+	path = vtp-repos/vistathemeplasma-sounds
+	url = https://gitgud.io/aeroshell/vtp/vistathemeplasma-sounds
+	branch = master
+	ignore = untracked
+[submodule "vtp-repos/wmp-toolbar-plasmoid"]
+	path = vtp-repos/wmp-toolbar-plasmoid
+	url = https://gitgud.io/catpswin56/wmp-toolbar-plasmoid
+	branch = master
+	ignore = untracked
