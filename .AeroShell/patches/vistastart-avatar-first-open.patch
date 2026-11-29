@@ -1,0 +1,40 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
+index d13712f4..e107fbd3
+--- a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
+@@ -106,9 +106,22 @@ PlasmaCore.Dialog {
+ 	function setFloatingAvatarPosition()  {
+ 		// It's at this point where everything actually gets properly initialized and we don't have to worry about
+ 		// random unpredictable values, so we can safely allow the popup icon to show up.
+-		iconUser.x = (root.x + sidePanel.x + sidePanel.width / 2) - iconUser.width / 2;
+-		iconUser.y = (root.y - iconUser.height / 2) + Kirigami.Units.smallSpacing;
+-		firstTimePopup = true;
++		// AeroShell: center on the picture's own (fixed) size. The window is only 1 px
++		// until its contents are first shown, so iconUser.width/height were 1 on the
++		// first open and the picture came out half its size too far right and down.
++		iconUser.x = (root.x + sidePanel.x + sidePanel.width / 2) - compositingIcon.width / 2;
++		iconUser.y = (root.y - compositingIcon.height / 2) + Kirigami.Units.smallSpacing;
++		// AeroShell: only reveal the avatar once the menu has a real size and position.
++		// On the first open of a session the menu is still 1x1 and settles through a few
++		// wrong positions (above the screen, then at y=0) in the first ~100 ms. Revealing
++		// the avatar at the first of those made it appear there and then move, and KWin's
++		// sliding-notifications effect (this is a Notification window) animated the move:
++		// the avatar slid in from the top-left corner. From the second open on, the size
++		// is known, so the first position is already the right one. The wrong ones have
++		// the menu 1 px tall, above the screen, or as tall as the whole available area.
++		if (root.height > 1 && root.height < Plasmoid.containment.availableScreenRect.height
++				&& root.y >= kicker.screenGeometry.y)
++			firstTimePopup = true;
+ 	}
+ 
+     onVisibleChanged: {
+@@ -281,7 +294,8 @@ PlasmaCore.Dialog {
+ 				title: "aeroshell-floatingavatar"
+ 				backgroundHints: PlasmaCore.Types.NoBackground // To prevent the dialog background SVG from being rendered, we want a fully transparent window.
+ 
+-				visible: root.visible && compositingEnabled && !root.isTouchingTopEdge() //Plasmoid.location != PlasmaCore.Types.TopEdge
++				// AeroShell: not before setFloatingAvatarPosition() has placed it (see there)
++				visible: firstTimePopup && root.visible && compositingEnabled && !root.isTouchingTopEdge() //Plasmoid.location != PlasmaCore.Types.TopEdge
+ 				opacity: firstTimePopup ? 1.0 : 0.0 // To prevent even more NP-hard unpredictable behavior
+ 
+ 				mainItem: FloatingIcon {

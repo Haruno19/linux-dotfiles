@@ -104,6 +104,11 @@ those up and run it again. `--system` also needs sudo for:
   (holds the `plasma` and `qt6` groups, see below)
 - `/etc/sddm.conf.d/kde_settings.conf` (Vista login theme, cursor, Segoe UI font) and the
   theme's `theme.conf.user` (clock, startup animation)
+- `/etc/sddm.conf.d/10-wayland.conf` (login screen on KWin Wayland, see
+  [Login screen on Wayland](#login-screen-on-wayland)) and a copy of
+  `~/.config/kwinoutputconfig.json` for the login screen. On a fresh install that file
+  only exists after the first Plasma login, so run
+  `sudo sh ~/dotfiles/system/sddm-wayland-greeter.sh sync` once after it.
 
 Without `--system` it only stows.
 
@@ -133,9 +138,10 @@ The `yay()` function in `.zshrc` sends plain `yay` / `yay -Syu` through `update.
 because an upgrade without a rebuild breaks VTP's KWin effects and libplasma patches.
 
 `.local/share/kwin/scripts/aeroshell-orb-fullscreen` (enabled in `kwinrc` `[Plugins]`)
-hides the orb while a fullscreen window is active, and recreates it when it gets dropped
-at the top-left corner (VTP Wayland issue #5: after an unlock, or when the monitor
-sleeps and reconnects).
+hides the orb while a fullscreen window is active, and recreates it when it isn't flush
+with the bottom of its screen. That happens when it gets dropped at the top-left corner
+(VTP Wayland issue #5: after an unlock, or when the monitor sleeps and reconnects), or
+when it sits too low after a plasmashell restart.
 
 `.local/share/kwin/effects/aeroshell-orb-elevate` (enabled the same way) keeps the orb
 above the panel while the Slide effect switches desktops. Slide draws the panel over
@@ -145,7 +151,7 @@ everything during the animation, and this effect gives the orb the same treatmen
 them right before each build and reverts them afterwards, so `git pull` stays clean. A
 patch that no longer applies is skipped with a warning. To put one on the installed theme
 without a rebuild: `cd /usr/share && sudo git apply ~/.AeroShell/patches/<name>.patch`
-(the SDDM one: `cd /usr/share/sddm/themes/vista-theme-mod && sudo git apply -p4 ...`).
+(the SDDM ones, `black-login-*.patch`: `cd /usr/share/sddm/themes/vista-theme-mod && sudo git apply -p4 ...`).
 Current patches:
 
 - `white-desktop-selection.patch`: draws the desktop's drag-selection box in white
@@ -161,11 +167,75 @@ Current patches:
   shutting down at once. If the script is missing it falls back to Plasma's shutdown
   prompt. In sleep mode the button still sleeps, and the arrow menu's entries still act
   at once (as in Vista).
+- `black-user-frame.patch`: black glass for the user picture's frame in the start menu
+  (`user-frame.png`) and on the lock screen (`pfp/user.png`). The ring around the picture
+  was blue-gray (cyan edges in the menu). Now it's dark, and the gloss over the picture is
+  unchanged.
+- `black-login-user-frame.patch`: the same frame on the login screen
+  (`Assets/user/normal.png`). The small frames for the user list (several users only)
+  are left as they are.
+- `vistastart-avatar-first-open.patch`: the start menu's floating user picture is its own
+  Notification-type window, and KWin's sliding-notifications effect animates its moves.
+  On the first open of a session the menu has no size yet, and its position settles
+  through a few wrong values (above the screen, then at y=0) in about 100 ms. The picture
+  was shown at the first of these, so it slid in from the top-left corner. Now it's shown
+  only once the menu has a real size and position, and it's centered on its fixed 64 px
+  size (its window is 1 px wide until first shown).
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
+- `splash-no-early-fade.patch`: the login splash ("Welcome") stays up until the desktop
+  is ready. VTP's splash fades to black on stage 5, which was written for VTP's own
+  `aeroshell-splash`. Under Plasma's `ksplashqml`, stage 5 is `ksmserver` and arrives
+  right after the splash appears, so it faded to black almost at once. `ksplashqml`
+  quits by itself on stage 6 (`desktop`).
 
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
+
+## Login screen on Wayland
+
+SDDM runs its login screen on KWin Wayland instead of Xorg
+(`system/etc/sddm.conf.d/10-wayland.conf`). The Vista theme works the same on both.
+
+**Why:** with the X11 login screen, the Plasma loading splash never showed. Logging in
+went black screen, then monitor off, then desktop, and the startup sound got lost too
+(the monitor's speakers are the default output, over DisplayPort). A `drm.debug` capture
+showed the cause: when the login screen's Xorg exits, it deletes the framebuffer that is
+still on screen, so the kernel switches the display off (`Disabling [CRTC] because [FB]
+is removed`, then puts the monitor to sleep). Plasma's KWin then has to bring the
+DisplayPort link up from scratch, and the monitor takes about 2 s to come back, which is
+longer than the splash lasts. KWin exits with `drmModeCloseFB`, which leaves its last
+frame on screen, so a KWin login screen hands over without a blackout.
+
+Matching the refresh rate and colour depth alone did **not** fix it (the display was
+being switched off, not just changed). They're still worth keeping equal on both sides,
+so the handoff doesn't need a modeset either.
+
+`system/sddm-wayland-greeter.sh` (run with sudo):
+
+| Command | What it does |
+| --- | --- |
+| `on` | installs `10-wayland.conf` and runs `sync`. Reboot afterwards. On `desktop`, `install.sh --system` runs it. The Surface sets up its own Wayland login screen in `kde_settings.conf`, and its `install.sh` copies the display and input settings, so it doesn't use this script. |
+| `sync` | copies `~/.config/kwinoutputconfig.json` (resolution, refresh rate, colour depth) to `/var/lib/sddm/.config/`, so the login screen uses the same display settings as Plasma. Run it after changing display settings, or use "Apply Plasma Settings" in System Settings > Login Screen. |
+| `off` | removes `10-wayland.conf` (back to the X11 login screen). Reboot afterwards. |
+
+If the login screen ever fails to start: Ctrl+Alt+F2, log in on the text console, run
+`sudo sh ~/dotfiles/system/sddm-wayland-greeter.sh off`, reboot.
+
+Display settings on this machine (Acer VG270 V on DP-1, kept in
+`~/.config/kwinoutputconfig.json`, not tracked): 1920×1080 at 143.85 Hz, the monitor's
+preferred mode (165 Hz is its overclock mode), and max bpc 8. These were set while
+tracking the bug down and kept because they look the same. Change them with
+`kscreen-doctor output.DP-1.mode.<id>` / `output.DP-1.maxbpc.<n>`, then `sync`.
+
+With the Wayland login screen the Plasma session starts on VT 2 (the login screen keeps
+VT 1). That's normal. The startup sound still doesn't play; not looked into. The splash itself is fixed by `splash-no-early-fade.patch` (below).
+
+The login screen's cursor is `CursorTheme=` in `system/etc/sddm.conf.d/kde_settings.conf`
+(`vista-aero-drop`, the same as the desktop's `kcminputrc`). The theme must be installed
+system-wide in `/usr/share/icons`, since the login screen runs as the `sddm` user. If it
+isn't, KWin logs `Failed to load cursor theme` and falls back to the default cursor.
+SDDM reads its config only when it starts, so a change here shows up after a reboot.
 
 ## Layout notes
 
