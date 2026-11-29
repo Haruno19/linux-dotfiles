@@ -1,0 +1,17 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
+index d13712f4..78f6d73f
+--- a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
+@@ -281,7 +281,11 @@ PlasmaCore.Dialog {
+ 				title: "aeroshell-floatingavatar"
+ 				backgroundHints: PlasmaCore.Types.NoBackground // To prevent the dialog background SVG from being rendered, we want a fully transparent window.
+ 
+-				visible: root.visible && compositingEnabled && !root.isTouchingTopEdge() //Plasmoid.location != PlasmaCore.Types.TopEdge
++				// AeroShell: map the window only once setFloatingAvatarPosition() has placed it.
++				// Otherwise, on the first open of a session, it appears at 0,0 and is then moved,
++				// and KWin's sliding-notifications effect (this is a Notification window)
++				// animates that move: the avatar slides in from the top-left corner.
++				visible: firstTimePopup && root.visible && compositingEnabled && !root.isTouchingTopEdge() //Plasmoid.location != PlasmaCore.Types.TopEdge
+ 				opacity: firstTimePopup ? 1.0 : 0.0 // To prevent even more NP-hard unpredictable behavior
+ 
+ 				mainItem: FloatingIcon {

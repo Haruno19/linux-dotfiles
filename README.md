@@ -121,7 +121,7 @@ everything during the animation, and this effect gives the orb the same treatmen
 them right before each build and reverts them afterwards, so `git pull` stays clean. A
 patch that no longer applies is skipped with a warning. To put one on the installed theme
 without a rebuild: `cd /usr/share && sudo git apply ~/.AeroShell/patches/<name>.patch`
-(the SDDM one: `cd /usr/share/sddm/themes/vista-theme-mod && sudo git apply -p4 ...`).
+(the SDDM ones, `black-login-*.patch`: `cd /usr/share/sddm/themes/vista-theme-mod && sudo git apply -p4 ...`).
 Current patches:
 
 - `white-desktop-selection.patch`: draws the desktop's drag-selection box in white
@@ -137,6 +137,17 @@ Current patches:
   shutting down at once. If the script is missing it falls back to Plasma's shutdown
   prompt. In sleep mode the button still sleeps, and the arrow menu's entries still act
   at once (as in Vista).
+- `black-user-frame.patch`: black glass for the user picture's frame in the start menu
+  (`user-frame.png`) and on the lock screen (`pfp/user.png`). The ring around the picture
+  was blue-gray (cyan edges in the menu). Now it's dark, and the gloss over the picture is
+  unchanged.
+- `black-login-user-frame.patch`: the same frame on the login screen
+  (`Assets/user/normal.png`). The small frames for the user list (several users only)
+  are left as they are.
+- `vistastart-avatar-first-open.patch`: the start menu's floating user picture is its own
+  Notification-type window, and KWin's sliding-notifications effect animates its moves.
+  On the first open of a session it appeared at 0,0 before being placed, so it slid in
+  from the top-left corner. Now it's shown only once it has been placed.
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
 - `splash-no-early-fade.patch`: the login splash ("Welcome") stays up until the desktop
@@ -191,6 +202,7 @@ The login screen's cursor is `CursorTheme=` in `system/etc/sddm.conf.d/kde_setti
 (`vista-aero-drop`, the same as the desktop's `kcminputrc`). The theme must be installed
 system-wide in `/usr/share/icons`, since the login screen runs as the `sddm` user. If it
 isn't, KWin logs `Failed to load cursor theme` and falls back to the default cursor.
+SDDM reads its config only when it starts, so a change here shows up after a reboot.
 
 ## Layout notes
 
