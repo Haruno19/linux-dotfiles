@@ -32,7 +32,8 @@ git clone https://github.com/Haruno19/linux-dotfiles ~/dotfiles
 ```
 
 The VistaThemePlasma source comes with it as git submodules (`vtp/`, `vtp-repos/`), pinned
-to the version that was installed and working. `install.sh` fetches it in step 3, so a plain
+to the version that was installed and working, and fetched from a private mirror
+(`Haruno19/aeroshell-mirror`, so the `gh` login has to be set up first). `install.sh` fetches it in step 3, so a plain
 clone is enough. The `surface` branch is the Surface laptop's version (`-b surface`).
 
 ### 2. Packages
@@ -57,8 +58,8 @@ after installing something.
 cd ~/dotfiles && ./install.sh --system
 ```
 
-On the first run `install.sh` fetches the pinned VTP source (`.AeroShell/vtp-setup.sh init`;
-the big main repo and libplasma are fetched shallow). Then it does a dry run of the stow
+On the first run `install.sh` fetches the pinned VTP source from the mirror
+(`.AeroShell/vtp-setup.sh init`; the big main repo and libplasma are fetched shallow). Then it does a dry run of the stow
 and stops if a real file is in the way (a fresh
 Plasma login creates `kdeglobals`, `kwinrc`, `plasmarc` and friends). Delete or back
 those up and run it again. `--system` also needs sudo for:
@@ -99,7 +100,7 @@ All in `~/.AeroShell` (scripts tracked here; the source too, see below):
 | Script | What it does |
 | --- | --- |
 | `update.sh` | `yay -Syu`, then if Plasma/Qt updates are held: lifts the hold for one upgrade and rebuilds the **VTP version you have now** against them (no new VTP code). New VTP commits are never installed on their own: they show up as a changelog in a yellow "VISTATHEMEPLASMA UPDATE AVAILABLE" box, and are only pulled and built if you type `update` (Enter keeps your version). A new Plasma minor version (e.g. 6.9) needs VTP's branch for it, so it asks the same way and otherwise keeps Plasma held. `--vtp` only checks VTP for updates; `--rebuild` rebuilds your current version. `AERO_JOBS=8` limits build jobs (default: all threads). Keeps a custom login-screen wallpaper, which VTP's install would otherwise reset. |
-| `vtp-setup.sh` | Keeps the VTP source as submodules of this repo. `adopt` turns an existing clone into them (once per machine), `init` fetches them after a fresh clone (`install.sh` runs it), `record` commits the commits that are checked out (`update.sh` runs it after every successful build). |
+| `vtp-setup.sh` | Keeps the VTP source as submodules of this repo. `adopt` turns an existing clone into them (once per machine), `init` fetches them after a fresh clone (`install.sh` runs it), `record` commits the commits that are checked out (`update.sh` runs it after every successful build), `mirror` copies upstream and the pinned commits to the mirror (`update.sh` runs it after every VTP check, `record` after every pin). |
 | `fix-libplasma.sh` | Points `libPlasma.so.8` back at the VTP build after `ldconfig` re-points it at the stock one (breaks the start menu). `update.sh` runs it after each rebuild. |
 | `shutdown-dialog.sh` | Vista's "Shut Down Windows" dialog (`shutdown-dialog/ShutdownDialog.qml`): Switch user, Log off, Lock, Restart, Sleep, Hibernate, Shut down. The start menu's power button opens it (see the patches below). `--dry-run` only prints the choice. A `kwinrulesrc` rule keeps it centered and on top. |
 | `orb-fix.sh` | Puts the floating start orb back on the taskbar by hand (the KWin script below does it automatically). |
@@ -129,12 +130,37 @@ or a rebuild). It commits locally; push with `git -C ~/dotfiles push`. A pinned 
 runs VTP's `install.sh` with a `git` wrapper that skips its `git pull` and
 `git checkout <branch>`, so it builds exactly what is checked out.
 
-The pins point at upstream. If upstream deletes a repo or rewrites a branch, a fresh clone
-can't fetch it any more (the machines that have it keep their copy).
+**The mirror.** All ten repos are copied into one private repo,
+[`Haruno19/aeroshell-mirror`](https://github.com/Haruno19/aeroshell-mirror), with their
+full history. Each one has its own prefix there, its folder name (`vtp`, `libplasma`,
+`vistathemeplasma-icons`, ...):
 
-**On the Surface:** after pulling this, run `~/.AeroShell/vtp-setup.sh adopt` once. It moves
-that machine's existing clone in (keeping exactly its commits, which may differ from the
-desktop's), then commits them on the `surface` branch.
+```
+refs/heads/<name>/<branch>       upstream's branches      e.g. vtp/Plasma/6.8
+refs/tags/<name>/<tag>           upstream's tags
+refs/tags/pins/<name>/<sha12>    every commit this repo ever pinned
+```
+
+`url =` in `.gitmodules` is the mirror and `upstream =` the original. In each submodule,
+`origin` is upstream (what `update.sh` and VTP's `install.sh` fetch and pull from) and
+`mirror` is the mirror, limited to that repo's prefix. `update.sh` copies every upstream
+fetch to the mirror, and `record` pushes each new pin there. Nothing in the mirror is
+ever lost: a branch that upstream rewrote is first saved as
+`<name>/<branch>-before-<date>`, and the `pins/` tags keep every pinned commit reachable.
+If upstream deletes a repo or rewrites its history, a fresh clone still gets the pinned
+version.
+
+`init` clones each submodule's own branch from the mirror, not the whole mirror (a plain
+`git submodule update` would download all ten repos for each one), and then sets up the
+two remotes. Don't run `git submodule sync`: it points `origin` at the mirror. Running
+`init` again puts it back.
+
+**On the Surface:** after pulling this, run `~/.AeroShell/vtp-setup.sh adopt` once if it
+still has its old clone in `~/.AeroShell/vistathemeplasma`. It moves that clone in
+(keeping exactly its commits, which may differ from the desktop's), then commits them
+on the `surface` branch and pushes its pins to the mirror. If it was already adopted,
+run `~/.AeroShell/vtp-setup.sh init` instead, which switches its remotes to the mirror
+layout, then `~/.AeroShell/vtp-setup.sh mirror`.
 
 The `yay()` function in `.zshrc` sends plain `yay` / `yay -Syu` through `update.sh --auto`.
 `command yay -Syu` skips it. The pacman hold only lets Plasma/Qt update through `update.sh`,

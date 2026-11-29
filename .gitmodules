@@ -1,52 +1,62 @@
 [submodule "vtp"]
 	path = vtp
-	url = https://github.com/aeroshell-desktop/vistathemeplasma
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = Plasma/6.8
 	shallow = true
 	ignore = untracked
+	upstream = https://github.com/aeroshell-desktop/vistathemeplasma
 [submodule "vtp-repos/aeroshell-kwin-components"]
 	path = vtp-repos/aeroshell-kwin-components
-	url = https://gitgud.io/aeroshell/aeroshell-kwin-components.git
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = Plasma/6.8
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/aeroshell-kwin-components.git
 [submodule "vtp-repos/aeroshell-sddm-kcm"]
 	path = vtp-repos/aeroshell-sddm-kcm
-	url = https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = master
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git
 [submodule "vtp-repos/aeroshell-workspace"]
 	path = vtp-repos/aeroshell-workspace
-	url = https://gitgud.io/aeroshell/aeroshell-workspace.git
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = Plasma/6.8
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/aeroshell-workspace.git
 [submodule "vtp-repos/libplasma"]
 	path = vtp-repos/libplasma
-	url = https://gitgud.io/aeroshell/libplasma.git
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = Plasma/6.8
 	shallow = true
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/libplasma.git
 [submodule "vtp-repos/smod"]
 	path = vtp-repos/smod
-	url = https://gitgud.io/aeroshell/smod.git
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = Plasma/6.8
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/smod.git
 [submodule "vtp-repos/uac-polkit-agent"]
 	path = vtp-repos/uac-polkit-agent
-	url = https://gitgud.io/aeroshell/uac-polkit-agent.git
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = Plasma/6.8
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/uac-polkit-agent.git
 [submodule "vtp-repos/vistathemeplasma-icons"]
 	path = vtp-repos/vistathemeplasma-icons
-	url = https://gitgud.io/aeroshell/vtp/vistathemeplasma-icons
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = master
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/vtp/vistathemeplasma-icons
 [submodule "vtp-repos/vistathemeplasma-sounds"]
 	path = vtp-repos/vistathemeplasma-sounds
-	url = https://gitgud.io/aeroshell/vtp/vistathemeplasma-sounds
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = master
 	ignore = untracked
+	upstream = https://gitgud.io/aeroshell/vtp/vistathemeplasma-sounds
 [submodule "vtp-repos/wmp-toolbar-plasmoid"]
 	path = vtp-repos/wmp-toolbar-plasmoid
-	url = https://gitgud.io/catpswin56/wmp-toolbar-plasmoid
+	url = https://github.com/Haruno19/aeroshell-mirror.git
 	branch = master
 	ignore = untracked
+	upstream = https://gitgud.io/catpswin56/wmp-toolbar-plasmoid
