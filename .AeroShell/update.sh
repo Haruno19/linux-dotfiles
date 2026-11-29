@@ -20,6 +20,9 @@
 # after every successful build the installed commits are recorded there: the
 # dotfiles repo always pins the VTP version that is installed and works with
 # ~/.AeroShell/patches.
+# Every upstream fetch here, and every pinned commit, is also copied to the
+# private mirror the submodules clone from, so a VTP repo being rewritten or
+# deleted upstream can't take the pinned version with it.
 
 VTP="$HOME/.AeroShell/vistathemeplasma"
 HOLD_CONF=/etc/pacman.d/aeroshell-hold.conf
@@ -49,6 +52,14 @@ vtp_changelog() {
         git -C "$d" log --no-merges --format='    %ad  %s' --date=short -n 15 'HEAD..@{u}'
         [ "$n" -gt 15 ] && printf '    ... and %d more\n' $((n - 15))
     done
+}
+
+# Copy what vtp_changelog just fetched from upstream to the private mirror
+# (see vtp-setup.sh), so the mirror keeps up even when VTP isn't updated.
+mirror_sync() {
+    [ -L "$VTP" ] && [ -x "$HOME/.AeroShell/vtp-setup.sh" ] || return 0
+    "$HOME/.AeroShell/vtp-setup.sh" mirror >/dev/null 2>&1 \
+        || say "Couldn't update the VTP mirror (offline?); the next update tries again."
 }
 
 # Show the changelog in a box that can't be mistaken for a pacman prompt, and
@@ -182,6 +193,7 @@ fi
 if [ "$MODE" = "--vtp" ]; then
     say "Checking VistaThemePlasma for new commits..."
     log=$(vtp_changelog)
+    mirror_sync
     if [ -z "$log" ]; then
         say "VistaThemePlasma is up to date."
         exit 0
@@ -200,6 +212,7 @@ fi
 # 2. New VTP commits? Shown here, after pacman/yay is done, in their own box.
 say "Checking VistaThemePlasma for new commits..."
 vtp_log=$(vtp_changelog)
+mirror_sync
 
 held=$(pacman -Qu $(pacman -Qqg plasma qt6) 2>/dev/null)
 installed=$(pacman -Q plasma-workspace | awk '{print $2}')
