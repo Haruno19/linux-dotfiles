@@ -187,6 +187,11 @@ tracking the bug down and kept because they look the same. Change them with
 With the Wayland login screen the Plasma session starts on VT 2 (the login screen keeps
 VT 1). That's normal. The startup sound still doesn't play; not looked into. The splash itself is fixed by `splash-no-early-fade.patch` (below).
 
+The login screen's cursor is `CursorTheme=` in `system/etc/sddm.conf.d/kde_settings.conf`
+(`vista-aero-drop`, the same as the desktop's `kcminputrc`). The theme must be installed
+system-wide in `/usr/share/icons`, since the login screen runs as the `sddm` user. If it
+isn't, KWin logs `Failed to load cursor theme` and falls back to the default cursor.
+
 ## Layout notes
 
 - **VTP look:** colors and glass transparency are `kwinrc` `[Effect-aeroglassblur]`
