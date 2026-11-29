@@ -13,6 +13,10 @@
 --ignore='^assets$'
 --ignore='^system$'
 --ignore='^\.stowrc$'
+# VistaThemePlasma source (git submodules, see .AeroShell/vtp-setup.sh)
+--ignore='^vtp$'
+--ignore='^vtp-repos$'
+--ignore='^\.gitmodules$'
 
 # Dolphin folder metadata, editor/OS junk
 --ignore='\.directory$'
