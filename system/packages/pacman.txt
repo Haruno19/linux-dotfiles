@@ -22,6 +22,7 @@ git-zsh-completion
 github-cli
 glaze
 jq
+kde-gtk-config
 kvantum
 lib32-vulkan-radeon
 linux-firmware
