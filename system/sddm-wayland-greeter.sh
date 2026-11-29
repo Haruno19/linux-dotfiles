@@ -34,7 +34,7 @@ sync_outputs() {
 sync_cursor() {
     theme=$(kreadconfig6 --file "$INPUT" --group Mouse --key cursorTheme 2>/dev/null)
     [ -n "$theme" ] || { echo "No cursor theme in $INPUT, skipped the cursor sync."; return; }
-    size=$(kreadconfig6 --file "$INPUT" --group Mouse --key cursorSize --default 24)
+    size=$(kreadconfig6 --file "$INPUT" --group Mouse --key cursorSize --default 32)
     install -d -o sddm -g sddm -m 755 /var/lib/sddm/.config
     kwriteconfig6 --file /var/lib/sddm/.config/kcminputrc --group Mouse --key cursorTheme "$theme"
     kwriteconfig6 --file /var/lib/sddm/.config/kcminputrc --group Mouse --key cursorSize "$size"

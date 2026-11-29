@@ -6,4 +6,5 @@ NaturalScroll=true
 ScrollFactor=1.5
 
 [Mouse]
+cursorSize=32
 cursorTheme=vista-aero-drop
