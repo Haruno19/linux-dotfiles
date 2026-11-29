@@ -272,7 +272,8 @@ in two places. The greeter's KWin reads `CursorTheme=` from
 `system/etc/sddm.conf.d/kde_settings.conf` only together with `CursorSize=`; otherwise it
 uses the `sddm` user's own `/var/lib/sddm/.config/kcminputrc`, which `sync` above writes.
 (A stale one there named an uninstalled theme, so the login screen fell back to Breeze's
-black cursor.) The theme must be installed system-wide in `/usr/share/icons`, since the login
+black cursor.) The size is 32 everywhere (`cursorSize=` in `.config/kcminputrc`): the theme
+only has 32 and 48 px images, and KWin draws the desktop's at 32. The theme must be installed system-wide in `/usr/share/icons`, since the login
 screen runs as the `sddm` user. If it isn't, KWin logs `Failed to load cursor theme` (see
 `journalctl -b | grep "cursor theme"`). SDDM reads its config only when it starts, so a
 change here shows up after a reboot.
