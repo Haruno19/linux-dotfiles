@@ -1,8 +1,8 @@
 diff --git a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
-index d13712f4..e107fbd3
+index d13712f4..5102df3d 100755
 --- a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
 +++ b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
-@@ -106,9 +106,22 @@ PlasmaCore.Dialog {
+@@ -106,10 +106,31 @@ PlasmaCore.Dialog {
  	function setFloatingAvatarPosition()  {
  		// It's at this point where everything actually gets properly initialized and we don't have to worry about
  		// random unpredictable values, so we can safely allow the popup icon to show up.
@@ -22,13 +22,22 @@ index d13712f4..e107fbd3
 +		// the avatar slid in from the top-left corner. From the second open on, the size
 +		// is known, so the first position is already the right one. The wrong ones have
 +		// the menu 1 px tall, above the screen, or as tall as the whole available area.
-+		if (root.height > 1 && root.height < Plasmoid.containment.availableScreenRect.height
-+				&& root.y >= kicker.screenGeometry.y)
++		// AeroShell (surface): on a scaled screen one of the wrong positions has the real
++		// size but sits at the top of the screen, so with a bottom panel also require
++		// the menu's bottom to be on the panel. onYChanged re-checks once it settles.
++		var avail = Plasmoid.containment.availableScreenRect;
++		var onPanel = Plasmoid.location !== PlasmaCore.Types.BottomEdge
++				|| Math.abs(root.y + root.height - (kicker.screenGeometry.y + avail.y + avail.height)) <= 1;
++		if (root.height > 1 && root.height < avail.height
++				&& root.y >= kicker.screenGeometry.y && onPanel)
 +			firstTimePopup = true;
  	}
++	onYChanged: if (visible && !firstTimePopup) setFloatingAvatarPosition();
++	onXChanged: if (visible && !firstTimePopup) setFloatingAvatarPosition();
  
      onVisibleChanged: {
-@@ -281,7 +294,8 @@ PlasmaCore.Dialog {
+ 		popupPosition();
+@@ -281,7 +302,8 @@ PlasmaCore.Dialog {
  				title: "aeroshell-floatingavatar"
  				backgroundHints: PlasmaCore.Types.NoBackground // To prevent the dialog background SVG from being rendered, we want a fully transparent window.
  
