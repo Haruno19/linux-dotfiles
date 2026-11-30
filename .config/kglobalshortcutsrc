@@ -314,6 +314,3 @@ _launch=none
 
 [services][org.kde.krunner.desktop]
 _launch=Search\tAlt+F2
-
-[services][vicinae.desktop]
-toggle=Alt+Space

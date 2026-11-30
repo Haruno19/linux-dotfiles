@@ -25,6 +25,9 @@
 # deleted upstream can't take the pinned version with it.
 
 VTP="$HOME/.AeroShell/vistathemeplasma"
+# The patches in ~/dotfiles itself: ~/.AeroShell/patches only has stow's links,
+# and a patch added since the last `stow` has none
+PATCHES="$(dirname "$(readlink -f "$0")")/patches"
 HOLD_CONF=/etc/pacman.d/aeroshell-hold.conf
 MODE=${1:-ask}
 
@@ -89,10 +92,12 @@ offer_vtp_update() {
 # --- build --------------------------------------------------------------------
 
 # rebuild pinned|pull
-#   pinned: build exactly the VTP commits checked out now. VTP's install.sh runs
-#           `git pull` and `git checkout <branch>` in each component, so it runs
-#           with a `git` wrapper that skips both.
-#   pull:   pull new VTP code first (only after you typed "update").
+#   pinned: build exactly the VTP commits checked out now.
+#   pull:   pull new VTP code first (only after you typed "update"), in the main
+#           repo and every component, then build that.
+# VTP's install.sh runs `git pull` and `git checkout <branch>` in each component,
+# so it always runs with a `git` wrapper that skips both: the pulls happen here,
+# before our patches go on (a pull in a patched component could fail).
 rebuild() {
     local how=${1:-pinned}
 
@@ -114,34 +119,37 @@ rebuild() {
     if [ "$how" = pull ]; then
         say "Pulling the new VistaThemePlasma code."
         git pull || exit 1
+        local d
+        for d in repos/*/; do
+            git -C "$d" pull -q --ff-only || say "Couldn't pull $(basename "$d"); building the version it has."
+        done
     else
         say "Rebuilding your current VistaThemePlasma version (no new VTP code)."
-        printf '#!/bin/bash\ncase "$1" in pull|checkout) echo "(AeroShell: kept at its current version)"; exit 0 ;; esac\nexec /usr/bin/git "$@"\n' > "$shim/git"
-        chmod +x "$shim/git"
     fi
+    printf '#!/bin/bash\ncase "$1" in pull|checkout) echo "(AeroShell: kept at its current version)"; exit 0 ;; esac\nexec /usr/bin/git "$@"\n' > "$shim/git"
+    chmod +x "$shim/git"
 
     # install.sh runs `cmake --build` with Makefiles, which is single-job by default.
     # Override the job count with e.g. AERO_JOBS=8 ~/.AeroShell/update.sh --rebuild
     export CMAKE_BUILD_PARALLEL_LEVEL=${AERO_JOBS:-$(nproc)}
     say "Building with $CMAKE_BUILD_PARALLEL_LEVEL parallel jobs."
     # Our own patches (~/.AeroShell/patches, tracked in ~/dotfiles) go on for the
-    # build only, so the next `git pull` still sees a clean tree
-    local applied=() p
-    for p in "$HOME/.AeroShell/patches/"*.patch; do
+    # build only, so the next `git pull` still sees a clean tree. patches/*.patch
+    # are for the main repo, patches/<component>/*.patch for repos/<component>.
+    local applied=() p dir
+    for p in "$PATCHES/"*.patch "$PATCHES/"*/*.patch; do
         [ -e "$p" ] || continue
-        if git apply "$p"; then
-            applied+=("$p")
+        dir=.
+        [ "$(dirname "$p")" = "$PATCHES" ] || dir="repos/$(basename "$(dirname "$p")")"
+        if [ -d "$dir" ] && git -C "$dir" apply "$p"; then
+            applied+=("$dir" "$p")
         else
-            say "Patch $(basename "$p") no longer applies to VTP; building without it."
+            say "Patch ${p#"$PATCHES/"} no longer applies to VTP; building without it."
         fi
     done
-    if [ "$how" = pull ]; then
-        bash install.sh 2>&1 | tee install.log
-    else
-        PATH="$shim:$PATH" bash install.sh 2>&1 | tee install.log
-    fi
-    local status=${PIPESTATUS[0]}
-    for p in "${applied[@]}"; do git apply -R "$p"; done
+    PATH="$shim:$PATH" bash install.sh 2>&1 | tee install.log
+    local status=${PIPESTATUS[0]} i
+    for ((i = 0; i < ${#applied[@]}; i += 2)); do git -C "${applied[i]}" apply -R "${applied[i+1]}"; done
     if [ "$status" -ne 0 ] || ! tail -1 install.log | grep -q '^Done\.$'; then
         say "Rebuild FAILED. See $VTP/install.log"
         say "Plasma may be running without VTP's patches until this is fixed."

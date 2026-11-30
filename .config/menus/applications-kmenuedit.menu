@@ -26,7 +26,6 @@
    <Menuname>Web Development</Menuname>
    <Merge type="files"/>
    <Filename>com.anthropic.Claude.desktop</Filename>
-   <Filename>dev.zed.Zed.desktop</Filename>
   </Layout>
   <Exclude>
    <Filename>assistant.desktop</Filename>

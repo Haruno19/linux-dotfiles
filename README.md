@@ -205,8 +205,11 @@ when it sits too low after a plasmashell restart.
 above the panel while the Slide effect switches desktops. Slide draws the panel over
 everything during the animation, and this effect gives the orb the same treatment.
 
-`.AeroShell/patches/*.patch` are small changes to VTP's own source. `update.sh` applies
-them right before each build and reverts them afterwards, so `git pull` stays clean. A
+`.AeroShell/patches/*.patch` are small changes to VTP's own source, and
+`.AeroShell/patches/<component>/*.patch` to one of its components (`vtp-repos/<component>`).
+`update.sh` applies them right before each build and reverts them afterwards, so
+`git pull` stays clean. It reads them from `~/dotfiles` itself, so a new patch counts
+even before the next `stow` links it into `~/.AeroShell/patches`. A
 patch that no longer applies is skipped with a warning. To put one on the installed theme
 without a rebuild: `cd /usr/share && sudo git apply ~/.AeroShell/patches/<name>.patch`
 (the SDDM ones, `black-login-*.patch`: `cd /usr/share/sddm/themes/vista-theme-mod && sudo git apply -p4 ...`).
@@ -234,6 +237,12 @@ Current patches:
   screens on the lock screen (Win+L) too: its arrow (`login-*.png`, the same images as
   the login screen's) and its Switch User / Accessibility buttons (`images/button.svg`,
   the same file as the shell's `svgs/button.svg`).
+- `uac-polkit-agent/black-uac-dialog.patch`: the UAC password dialog's header banner is
+  black instead of Vista's navy-to-teal, and the frame around the user picture
+  (`qml/res/frame.png`) is the same black frame as the login screen's. The yellow banner
+  for unknown programs stays yellow (it's a warning). Its images are compiled into the
+  agent, so it takes effect only after the agent is rebuilt and restarted
+  (`systemctl --user restart plasma-polkit-agent`).
 - `lock-screen-sound.patch`: the logon sound when you unlock. The lock screen reads the
   sound theme with `kreadconfig6 --file ~/.config/kdeglobals`, but the `~` isn't
   expanded (no shell), so it read nothing and played Ocean's 2 s login sound instead of
@@ -323,7 +332,7 @@ change here shows up after a reboot.
   `.AeroShell/start-orb.png` (a 60x138 PNG with three stacked 46px frames).
 - **Fonts:** `.config/fontconfig/conf.d/60-aeroshell-segoe-ui.conf` makes "Segoe UI" fall
   back to Segoe UI Variable (from the AUR package).
-- **assets/icons:** custom app icons. `helium.desktop` and `heroic.desktop` point at them
+- **assets/icons:** custom app icons. `heroic.desktop` points at them
   by absolute path, so the repo must stay at `~/dotfiles`.
 - **Absolute paths:** a few KDE files store `/home/haru/...` paths (wallpapers in
   `~/Pictures/Wallpapers`, which live in a separate repo).
