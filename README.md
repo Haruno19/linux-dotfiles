@@ -294,7 +294,7 @@ change here shows up after a reboot.
   `.AeroShell/start-orb.png` (a 60x138 PNG with three stacked 46px frames).
 - **Fonts:** `.config/fontconfig/conf.d/60-aeroshell-segoe-ui.conf` makes "Segoe UI" fall
   back to Segoe UI Variable (from the AUR package).
-- **assets/icons:** custom app icons. `helium.desktop` and `heroic.desktop` point at them
+- **assets/icons:** custom app icons. `heroic.desktop` points at them
   by absolute path, so the repo must stay at `~/dotfiles`.
 - **Absolute paths:** a few KDE files store `/home/haru/...` paths (wallpapers in
   `~/Pictures/Wallpapers`, which live in a separate repo).

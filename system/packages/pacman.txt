@@ -8,7 +8,6 @@ bluez-qt
 btop
 cmake
 curl
-dhcpcd
 dolphin
 dosfstools
 efibootmgr
@@ -20,7 +19,7 @@ ghostty
 git
 git-zsh-completion
 github-cli
-glaze
+gwenview
 jq
 kde-gtk-config
 kvantum
@@ -33,9 +32,12 @@ mpv
 nano
 networkmanager
 ninja
+nodejs
 noto-fonts-cjk
+npm
 obsidian
 openssh
+pacman-contrib
 partitionmanager
 pavucontrol
 pipewire-alsa
@@ -52,7 +54,6 @@ qt6-5compat
 qt6-multimedia
 qt6-virtualkeyboard
 qt6-wayland
-rapidfuzz-cpp
 rsync
 rustup
 sddm
@@ -71,9 +72,6 @@ vulkan-radeon
 wayland-protocols
 wget
 xdg-utils
-xf86-video-amdgpu
-xf86-video-ati
-zed
 zoxide
 zram-generator
 zsh

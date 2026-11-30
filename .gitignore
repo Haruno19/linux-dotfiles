@@ -6,7 +6,6 @@
 .config/gh/hosts.yml
 
 # Runtime data that can show up next to tracked configs
-.config/zed/prompts/
 .config/btop/*.log
 .config/fastfetch/*.tmp
 

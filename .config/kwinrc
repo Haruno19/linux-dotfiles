@@ -23,7 +23,7 @@ BlurMenus=true
 NoiseStrength=2
 RefractionRGBFringing=6
 Saturation=124
-WindowClasses=class1\nclass2\nclass3\nghostty\nzen\nvicinae
+WindowClasses=class1\nclass2\nclass3\nghostty\nzen
 
 [Effect-blur]
 NoiseStrength=2
