@@ -218,8 +218,10 @@ Current patches:
   sound theme with `kreadconfig6 --file ~/.config/kdeglobals`, but the `~` isn't
   expanded (no shell), so it read nothing and played Ocean's 2 s login sound instead of
   Vista's. It also quit about 1.1 s after the password was accepted, which cut that sound
-  off. Now it reads `--file kdeglobals`, and it waits for the sound to end (at most 2 s
-  more) before quitting.
+  off. Now it reads `--file kdeglobals`, and plays the sound with `pw-play` in a process
+  of its own (`setsid -f`), which keeps playing after the lock screen quits. Played by
+  the lock screen itself, the end of the sound (what the sound server still had
+  buffered) died with it, even when it waited for the sound to finish.
 - `black-login-user-frame.patch`: the same frame on the login screen
   (`Assets/user/normal.png`). Only the ring changes; the soft drop shadow around it is
   VTP's original. The small frames for the user list (several users only)

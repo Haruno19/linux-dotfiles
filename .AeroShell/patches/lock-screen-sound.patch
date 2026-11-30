@@ -1,8 +1,47 @@
 diff --git a/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml b/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml
-index 0a9d532d..4b97fc17 100644
+index 0a9d532d..d3bc16c9 100644
 --- a/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml
 +++ b/plasma/shells/io.gitgud.catpswin56.desktop/contents/lockscreen/AuthUI.qml
-@@ -172,7 +172,8 @@ Item {
+@@ -119,7 +119,7 @@ Item {
+         }
+         function onSucceeded() {
+             keepActiveTimer.stop();
+-            lockSuccess.play();
++            root.playLoginSound();
+             fadeExitDelay.start();
+         }
+     }
+@@ -150,6 +150,9 @@ Item {
+     Connections {
+         target: executable
+         function onExited(stdout, cmd) {
++            if (!cmd.startsWith("kreadconfig6")) {
++                return; // the sound player started below
++            }
+             soundsModel.theme = stdout.trim() ? stdout.trim() : "ocean";
+             for(var i = 0; i < soundsModel.rowCount(); i++) {
+                 var str = soundsModel.initialSourceUrl(i);
+@@ -165,6 +168,19 @@ Item {
+         id: soundsModel
+     }
+ 
++    // Play the sound in a process of its own (setsid -f): the greeter quits about 1 s
++    // after the password is accepted, and a sound it plays itself dies with it,
++    // along with whatever the sound server still had buffered. pw-play outlives it.
++    function playLoginSound() {
++        const url = lockSuccess.source.toString();
++        if (url.startsWith("file://")) {
++            const path = decodeURIComponent(url.substring(7));
++            executable.exec("setsid -f pw-play '" + path.replace(/'/g, "'\\''") + "'");
++        } else {
++            lockSuccess.play();
++        }
++    }
++
+     MediaPlayer {
+         id: lockSuccess
+         audioOutput: AudioOutput {  }
+@@ -172,7 +188,8 @@ Item {
      // END LOGIN SOUND HACK
  
      Component.onCompleted: {
@@ -12,7 +51,7 @@ index 0a9d532d..4b97fc17 100644
          root.resetFocus();
          keepActiveTimer.running = true;
      }
-@@ -193,7 +194,16 @@ Item {
+@@ -193,7 +210,16 @@ Item {
      Timer {
          id: quitDelay
          interval: 100
