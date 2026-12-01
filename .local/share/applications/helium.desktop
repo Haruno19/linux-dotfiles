@@ -1,0 +1,30 @@
+[Desktop Entry]
+Actions=new-window;new-private-window;
+Categories=Network;WebBrowser;
+Comment[en_US]=Access the Internet
+Comment=Access the Internet
+Exec=helium-browser %U
+GenericName[en_US]=Web Browser
+GenericName=Web Browser
+Icon=/home/haru/dotfiles/assets/icons/Supermium_logo_square.svg
+Name[en_US]=Helium Browser
+Name=Helium Browser
+NoDisplay=false
+Path=
+PrefersNonDefaultGPU=false
+StartupNotify=true
+Terminal=false
+TerminalOptions=
+Type=Application
+Version=1.0
+X-KDE-SubstituteUID=false
+X-KDE-Username=
+
+[Desktop Action new-private-window]
+Exec=helium-browser --incognito
+Name=New Incognito Window
+
+[Desktop Action new-window]
+Exec=helium-browser
+Name=New Window
+MimeType=x-scheme-handler/mailto;text/html;image/webp;image/png;image/jpeg;image/gif;application/xml;application/xml;application/xhtml+xml;application/rss+xml;application/rdf+xml;application/pdf;

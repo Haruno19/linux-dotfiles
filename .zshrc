@@ -36,6 +36,7 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 source /usr/share/zsh/plugins/zsh-shift-select/zsh-shift-select.plugin.zsh
 
 alias cd=z
+alias zed=zeditor
 
 eval "$(zoxide init zsh)"
 eval "$(fzf --zsh)"

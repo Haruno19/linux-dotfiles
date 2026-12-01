@@ -72,6 +72,7 @@ vulkan-radeon
 wayland-protocols
 wget
 xdg-utils
+zed
 zoxide
 zram-generator
 zsh

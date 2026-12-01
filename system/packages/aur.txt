@@ -1,6 +1,7 @@
 8bitdo-ultimate-controller-udev
 cbonsai
 claude-desktop
+helium-browser-bin
 heroic-games-launcher-bin
 kwin-effects-better-blur-dx-git
 spotify

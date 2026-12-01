@@ -105,7 +105,7 @@ ForegroundPositive=39,174,96
 ForegroundVisited=128,0,128
 
 [General]
-BrowserApplication=zen.desktop
+BrowserApplication=helium.desktop
 ColorScheme=Aero
 ColorSchemeHash=66d3cfbc92419e060c6b68379c1479900832a5a9
 XftAntialias=true
