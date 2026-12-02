@@ -312,12 +312,14 @@ llm serve | stop | status | logs [-f]
 ```
 
 - `network` listens on 0.0.0.0 (`http://navi.local:11434/v1`). Put keys in `~/.config/llm/api-key` to require one.
-- The model catalogue lives on the data disk, not in this repo: `/mnt/NVME/models/<org>/<name>/`,
-  each with a GGUF and a `model.conf` (tuned flags; the format is in `/mnt/NVME/models/README.md`).
+- **Model configs:** `llm/models/<org>/<name>/model.conf`, tracked in git. Each holds tuned flags and context limits;
+  the format is in `llm/README.md`.
+- **Weights:** stay on the data disk, at `/mnt/NVME/models/<org>/<name>/*.gguf`.
 - Links on a new install:
 
 ```bash
 ln -s ~/dotfiles/llm/llm /mnt/NVME/models/llm
+ln -s ~/dotfiles/llm/README.md /mnt/NVME/models/README.md
 sudo ln -s /mnt/NVME/models/llm /usr/local/bin/llm
 systemctl --user daemon-reload
 ```

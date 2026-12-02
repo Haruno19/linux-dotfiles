@@ -13,11 +13,13 @@
 #   llm status                       what's loaded, memory use, endpoint
 #   llm logs [-f]                    server log (journalctl)
 #
-# Catalogue: <ROOT>/<org>/<name>/model.conf (see README.md there). API: http://127.0.0.1:11434/v1
+# Catalogue: model configs in <this script's dir>/models/<org>/<name>/model.conf (tracked in ~/dotfiles),
+# weights in <ROOT>/<org>/<name>/ (see README.md next to this script). API: http://127.0.0.1:11434/v1
 # Network mode: http://<hostname>.local:11434/v1. If ~/.config/llm/api-key exists (one key per line),
 # network mode requires it as "Authorization: Bearer <key>".
 set -euo pipefail
-ROOT=${LLM_ROOT:-/mnt/NVME/models}
+ROOT=${LLM_ROOT:-/mnt/NVME/models}                                   # GGUF weights
+CONF=${LLM_CONF:-$(dirname "$(readlink -f "$0")")/models}          # model.conf files
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/llm
 KEYFILE=${XDG_CONFIG_HOME:-$HOME/.config}/llm/api-key
 UNIT=llm.service
@@ -25,7 +27,7 @@ PORT=11434
 mkdir -p "$STATE"
 
 die() { echo "llm: $*" >&2; exit 1; }
-models() { find "$ROOT" -mindepth 3 -maxdepth 3 -name model.conf -printf '%P\n' | sed 's|/model.conf$||' | sort; }
+models() { find "$CONF" -mindepth 3 -maxdepth 3 -name model.conf -printf '%P\n' | sed 's|/model.conf$||' | sort; }
 active() { systemctl --user is-active -q "$UNIT"; }
 current() { if active && [ -f "$STATE/current" ]; then head -1 "$STATE/current"; fi; }
 is_network() { tail -n +2 "$STATE/current" 2>/dev/null | grep -qxE -- '-{0,2}network'; }
@@ -68,7 +70,7 @@ cmd_list() {
     (
       DESC=""; GGUF=""; MMPROJ=""; CTX=32768; MAXCTX=""
       # shellcheck disable=SC1090
-      source "$ROOT/$id/model.conf"
+      source "$CONF/$id/model.conf"
       mark=" "; [ "$id" = "$cur" ] && mark="*"
       if [ -f "$ROOT/$id/$GGUF" ]; then size=$(du -h --apparent-size "$ROOT/$id/$GGUF" | cut -f1); else size="missing"; fi
       vis=""; [ -n "$MMPROJ" ] && [ -f "$ROOT/$id/$MMPROJ" ] && vis=" [vision]"
@@ -132,10 +134,10 @@ cmd__run() {
   mapfile -t L < "$STATE/current"
   local id=${L[0]}; extra=("${L[@]:1}")
   local dir=$ROOT/$id host=127.0.0.1
-  [ -f "$dir/model.conf" ] || die "unknown model $id"
+  [ -f "$CONF/$id/model.conf" ] || die "unknown model $id"
   DESC=""; GGUF=""; MMPROJ=""; CTX=32768; MAXCTX=""; ARGS=()
   # shellcheck disable=SC1091
-  source "$dir/model.conf"
+  source "$CONF/$id/model.conf"
   pass=()
   for a in "${extra[@]}"; do
     case $a in
@@ -162,6 +164,6 @@ case ${1:-help} in
   status|ps)  cmd_status ;;
   logs|log)   shift; exec journalctl --user -u "$UNIT" -o cat --no-pager -n 100 "$@" ;;
   _run)       cmd__run ;;
-  help|-h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) die "unknown command '$1' (try: llm help)" ;;
 esac
