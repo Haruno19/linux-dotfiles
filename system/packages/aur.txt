@@ -3,6 +3,7 @@ cbonsai
 claude-desktop
 heroic-games-launcher-bin
 kwin-effects-better-blur-dx-git
+llama.cpp-vulkan-bin
 spotify
 ttf-osaka-sans-serif
 ttf-segoe-ui-variable

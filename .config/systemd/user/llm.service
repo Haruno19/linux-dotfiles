@@ -1,0 +1,11 @@
+[Unit]
+Description=Local LLM server (llama.cpp, one model at a time; managed by `llm serve` / `llm stop`)
+ConditionPathExists=/mnt/NVME/models/llm
+
+[Service]
+Type=exec
+ExecStart=/mnt/NVME/models/llm _run
+Restart=no
+TimeoutStopSec=20
+
+# Not enabled on purpose: nothing loads at login. `llm serve <model>` starts it.

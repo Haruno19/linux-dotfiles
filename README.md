@@ -17,6 +17,7 @@ tracked files are links.
 ├── vtp/, vtp-repos/ (not stowed)     VistaThemePlasma source, pinned git submodules
 ├── assets/          (not stowed)     custom icons, applied by hand / referenced by path
 ├── system/          (not stowed)     files outside ~ and package lists
+├── llm/             (not stowed)     `llm` local-model server manager, linked from /mnt/NVME/models
 ├── install.sh       (not stowed)     fetch the VTP source, stow, optional system install
 └── .stowrc
 ```
@@ -296,6 +297,30 @@ only has 32 and 48 px images, and KWin draws the desktop's at 32. The theme must
 screen runs as the `sddm` user. If it isn't, KWin logs `Failed to load cursor theme` (see
 `journalctl -b | grep "cursor theme"`). SDDM reads its config only when it starts, so a
 change here shows up after a reboot.
+
+## Local LLM server (`llm`)
+
+`llm/llm` manages a llama.cpp server (AUR `llama.cpp-vulkan-bin`, Vulkan on the RX 5700 XT).
+It serves one model at a time through the systemd user unit `.config/systemd/user/llm.service`.
+That unit is stowed but never enabled, so nothing loads at login. The API is at
+`http://127.0.0.1:11434/v1`; `/v1/responses` and `/v1/chat/completions` are both there.
+
+```
+llm list                        models, size, context default/max (* = loaded)
+llm serve <model> [network] [--vision] [--max-ctx] [llama-server flags]
+llm serve | stop | status | logs [-f]
+```
+
+- `network` listens on 0.0.0.0 (`http://navi.local:11434/v1`). Put keys in `~/.config/llm/api-key` to require one.
+- The model catalogue lives on the data disk, not in this repo: `/mnt/NVME/models/<org>/<name>/`,
+  each with a GGUF and a `model.conf` (tuned flags; the format is in `/mnt/NVME/models/README.md`).
+- Links on a new install:
+
+```bash
+ln -s ~/dotfiles/llm/llm /mnt/NVME/models/llm
+sudo ln -s /mnt/NVME/models/llm /usr/local/bin/llm
+systemctl --user daemon-reload
+```
 
 ## Layout notes
 
