@@ -1,0 +1,44 @@
+// Yakiguri's configuration. JSON5: comments, unquoted keys and trailing commas are fine.
+// It's read when kuri starts and before each turn.
+{
+  // "<provider>/<model>". Everything after the first slash is the model id.
+  // llama.cpp's llama-server answers with the model it loaded, whatever the id.
+  defaultModel: "local/qwen/qwen3.5-9b",
+
+  // A small, fast model for compaction summaries. Without it, the conversation's own model writes them.
+  // utilityModel: "local/default",
+
+  // Summarize earlier messages when a request would fill this much of the
+  // model's context window, in percent (50 to 95). Needs the model's contextWindow.
+  compactAt: 75,
+
+  providers: {
+    // Anything that speaks Open Responses: llama.cpp's llama-server, Ollama, LM Studio, vLLM, OpenAI…
+    local: {
+      format: "open-responses",
+      baseURL: "http://localhost:11434/v1",
+      discoverModels: true,
+      models: [{ id: "qwen/qwen3.5-9b", contextWindow: 64000 },{ id: "prism-ml/ternary-bonsai-2.5-27b", contextWindow: 32768 },{ id: "thinkingmachines/inkling-2-mini", contextWindow: 32768 }],
+    },
+
+    // ollama: {
+    //   format: "open-responses",
+    //   baseURL: "http://localhost:11434/v1",
+    //   discoverModels: true,
+    // },
+
+    // API keys are written here, or read from the environment with "env:<VAR>".
+    // openai: {
+    //   format: "open-responses",
+    //   baseURL: "https://api.openai.com/v1",
+    //   apiKey: "env:OPENAI_API_KEY",
+    //   models: [{ id: "gpt-5", reasoningEffort: "medium", contextWindow: 400000 }],
+    // },
+  },
+
+  // Tool policies: "allow", "ask" or "deny", by the name the model sees. "*" globs work.
+  // tools: { memory: "deny", shell: "ask" },
+
+  // The Docker sandbox behind the shell tool (set it up with `kuri sandbox setup`).
+  sandbox: { image: "ghcr.io/haruno19/yakiguri-sandbox:1", cpus: 4, memoryMiB: 2048, idleMinutes: 10 },
+}
