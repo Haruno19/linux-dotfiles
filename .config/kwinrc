@@ -11,11 +11,11 @@ AccentColorGroup=7
 AccentColorName=0
 AeroBrightness=0
 AeroHue=0
-AeroIntensity=217
+AeroIntensity=198
 AeroSaturation=0
 BasicColorization=true
 BlurFirefox=firefox\nzen
-CustomColor=#d9000000
+CustomColor=#c6000000
 MaximizeColorization=false
 
 [Effect-better-blur-dx]
