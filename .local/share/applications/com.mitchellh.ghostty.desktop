@@ -4,7 +4,7 @@ Categories=System;TerminalEmulator;
 Comment=A terminal emulator
 DBusActivatable=true
 Exec=/usr/bin/ghostty --gtk-single-instance=true
-Icon=terminal
+Icon=com.mitchellh.ghostty
 Keywords=terminal;tty;pty;
 Name=Ghostty
 NoDisplay=false
