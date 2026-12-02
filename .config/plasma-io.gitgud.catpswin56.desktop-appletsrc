@@ -23,8 +23,8 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=539
-popupWidth=411
+popupHeight=0
+popupWidth=0
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
 DialogHeight=540
@@ -76,8 +76,8 @@ immutability=1
 lastScreen=0
 location=0
 plugin=io.gitgud.catpswin56.systemtray
-popupHeight=304
-popupWidth=304
+popupHeight=0
+popupWidth=0
 wallpaperplugin=org.kde.image
 
 [Containments][2][Applets][7][Applets][10]
@@ -164,3 +164,4 @@ SlidePaths=/usr/share/wallpapers/
 
 [ScreenMapping]
 itemsOnDisabledScreens=
+screenMapping=
