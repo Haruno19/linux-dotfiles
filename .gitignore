@@ -15,7 +15,3 @@
 *.orig
 *.swp
 
-# kuri: only the config is tracked; its database (kuri.sqlite*), sandbox
-# scratch space and any other state stay in ~/.config/kuri, out of git
-.config/kuri/*
-!.config/kuri/config.json

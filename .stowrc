@@ -12,7 +12,6 @@
 --ignore='^install\.sh$'
 --ignore='^assets$'
 --ignore='^system$'
---ignore='^llm$'
 --ignore='^\.stowrc$'
 # VistaThemePlasma source (git submodules, see .AeroShell/vtp-setup.sh)
 --ignore='^vtp$'
