@@ -8,6 +8,7 @@ bluez-qt
 btop
 cmake
 curl
+docker
 dolphin
 dosfstools
 efibootmgr
@@ -22,6 +23,7 @@ github-cli
 gwenview
 jq
 kde-gtk-config
+ktorrent
 kvantum
 lib32-vulkan-radeon
 linux-firmware
@@ -35,7 +37,6 @@ ninja
 nodejs
 noto-fonts-cjk
 npm
-obsidian
 openssh
 pacman-contrib
 partitionmanager
@@ -49,7 +50,6 @@ plasma-pa
 plasma-wayland-protocols
 plasma-workspace
 plasma5support
-qbittorrent
 qt6-5compat
 qt6-multimedia
 qt6-virtualkeyboard
@@ -69,6 +69,7 @@ unzip
 vim
 vulkan-headers
 vulkan-radeon
+vulkan-tools
 wayland-protocols
 wget
 xdg-utils

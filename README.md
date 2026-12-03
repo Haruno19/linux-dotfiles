@@ -423,7 +423,7 @@ systemctl --user daemon-reload
   `~/Pictures/Wallpapers`, which live in a separate repo).
 - **Not tracked:** the pre-Vista "Home" look (its themes and the `~/.AeroShell/snapshot`
   used by `rollback.sh restore` stay local), `plasma-org.kde.plasma.desktop-appletsrc`
-  (the plain Plasma layout), app state such as qBittorrent and Spotify, and secrets.
+  (the plain Plasma layout), app state such as Spotify, and secrets.
 - **Links replaced by real files:** KDE writes through the symlinks, but an app that
   saves by writing a new file and renaming it over the old one replaces the link. Check
   with `cd ~/dotfiles && stow -n -R .`: every "existing target" it reports is a real file
