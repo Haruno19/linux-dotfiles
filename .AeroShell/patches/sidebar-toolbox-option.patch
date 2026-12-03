@@ -1,0 +1,95 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/config/main.xml b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/config/main.xml
+index e36ab397..dabdc8a3 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/config/main.xml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/config/main.xml
+@@ -27,6 +27,11 @@
+         <entry name="disableTrayIcon" type="Bool">
+             <default>false</default>
+         </entry>
++        <!-- AeroShell dotfiles patch: the "+ < >" bar at the top.
++             0 = always, 1 = only while the mouse is over the sidebar, 2 = never -->
++        <entry name="toolbox" type="Int">
++            <default>0</default>
++        </entry>
+     </group>
+ </kcfg>
+ 
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/ConfigGeneral.qml b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/ConfigGeneral.qml
+index 3f4c1ea4..f7ba9c8b 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/ConfigGeneral.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/ConfigGeneral.qml
+@@ -20,6 +20,7 @@ KCM.SimpleKCM {
+     property alias cfg_dock: dockSidebar.checked
+ 
+     property alias cfg_disableTrayIcon: disableTrayIcon.checked
++    property alias cfg_toolbox: toolbox.currentIndex
+ 
+     component CustomGroupBox: GroupBox {
+         id: gbox
+@@ -130,6 +131,29 @@ KCM.SimpleKCM {
+ 
+                     text: i18n("Disable tray icon")
+                 }
++
++                // AeroShell dotfiles patch
++                RowLayout {
++                    Layout.fillWidth: true
++
++                    Text {
++                        Layout.fillWidth: true
++
++                        text: i18n("Show the gadgets bar (+):")
++                    }
++                    ComboBox {
++                        id: toolbox
++
++                        Layout.minimumWidth: 25
++
++                        currentIndex: Plasmoid.configuration.toolbox
++                        model: [
++                            i18n("Always"),
++                            i18n("On mouse over"),
++                            i18n("Never")
++                        ]
++                    }
++                }
+             }
+         }
+     }
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/Container.qml b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/Container.qml
+index ce6a59d0..4a8c6e28 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/Container.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/Container.qml
+@@ -2,13 +2,18 @@ import QtQuick
+ import QtQuick.Layouts
+ 
+ import org.kde.kirigami as Kirigami
++import org.kde.plasma.plasmoid
+ 
+ import "controls/"
+ 
+ Item {
+     id: containerRect
+ 
+-    property int toolboxSpace: sidebar_toolbox.anchors.topMargin + sidebar_toolbox.height + Kirigami.Units.smallSpacing * 5
++    // AeroShell dotfiles patch: the "+ < >" bar can show only on hover, or never
++    // (gadgets are still added from the sidebar's menu or its tray icon)
++    readonly property int toolboxMode: Plasmoid.configuration.toolbox
++    property int toolboxSpace: toolboxMode === 2 ? Kirigami.Units.smallSpacing * 2
++                                                 : sidebar_toolbox.anchors.topMargin + sidebar_toolbox.height + Kirigami.Units.smallSpacing * 5
+ 
+     HoverHandler { id: sidebarMa }
+ 
+@@ -68,6 +73,12 @@ Item {
+         spacing: -13
+         layoutDirection: root.sidebarLocation
+ 
++        visible: containerRect.toolboxMode !== 2
++        opacity: containerRect.toolboxMode === 1 && !sidebarMa.hovered ? 0 : 1
++        Behavior on opacity {
++            NumberAnimation { duration: 250 }
++        }
++
+         Image {
+             id: gadget_text
+ 
