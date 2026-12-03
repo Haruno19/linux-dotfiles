@@ -10,6 +10,9 @@ ShowOpenTerminal=false
 ShowSortBy=false
 ShowViewMode=false
 
+[DetailsMode]
+PreviewSize=16
+
 [General]
 RememberOpenedTabs=false
 ShowFullPath=true

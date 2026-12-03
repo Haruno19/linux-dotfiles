@@ -5,6 +5,9 @@ NaturalScroll=true
 NaturalScroll=true
 ScrollFactor=1.5
 
+[Libinput][76][804][Apple Inc. Magic Trackpad]
+PointerAcceleration=0.200
+
 [Mouse]
 cursorSize=32
 cursorTheme=vista-aero-drop
