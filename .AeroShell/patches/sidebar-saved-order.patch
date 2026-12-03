@@ -1,0 +1,17 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml
+index 669acbe0..14296f8c 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml
+@@ -237,7 +237,11 @@ ContainmentItem {
+     Item {
+         id: orderingManager
+ 
+-        property var orderObject: {}
++        // AeroShell dotfiles patch: `{}` here is an empty block (undefined), not an
++        // object, and Component.onCompleted below runs after the gadgets are first
++        // sorted, so getItemOrder() threw and the saved order was never used.
++        property var orderObject: Plasmoid.configuration.itemOrdering !== ""
++                                  ? JSON.parse(Plasmoid.configuration.itemOrdering) : ({})
+ 
+         function saveConfiguration() {
+             for(var i = 0; i < delegateModel.items.count; i++) {

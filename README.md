@@ -267,6 +267,14 @@ Current patches:
   stops that window from taking focus.
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
+- `sidebar-saved-order.patch`: the Windows Sidebar keeps the gadget order you drag it
+  into. Upstream declares the order table as `{}`, which QML reads as an empty block
+  (undefined), and loads it only after the first sort, so the saved order was ignored
+  (and every start logged "Cannot read property ... of undefined").
+- `sidebar-toolbox-option.patch`: a setting in the Windows Sidebar's Properties, "Show
+  the gadgets bar (+)", to show its **+ ◄ ►** bar always, only on mouse over, or never.
+  Without the bar, gadgets are added from the sidebar's right-click menu or its tray
+  icon (**Add Gadgets...**).
 - `splash-no-early-fade.patch`: the login splash ("Welcome") stays up until the desktop
   is ready. VTP's splash fades to black on stage 5, which was written for VTP's own
   `aeroshell-splash`. Under Plasma's `ksplashqml`, stage 5 is `ksmserver` and arrives
