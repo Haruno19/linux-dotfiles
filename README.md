@@ -237,6 +237,9 @@ Current patches:
   appear after the menu's, and it took focus from the menu, which then closed at once
   (it hides when it loses focus). A `kwinrulesrc` rule (`START_MENU_AVATAR_RULES`)
   stops that window from taking focus.
+- `neutral-dialog-frame.patch`: the Vista-Black Plasma theme's dialog frame
+  (`dialogs/background.svgz`, used by KRunner and other Plasma dialogs) had a cyan line
+  on its right and bottom edges; it's light gray now, like the rest of the frame.
 - `networkmanagement-scan-only-when-open.patch`: the network applet only scans for wifi
   while its popup is open.
 - `sidebar-saved-order.patch`: the Windows Sidebar keeps the gadget order you drag it
