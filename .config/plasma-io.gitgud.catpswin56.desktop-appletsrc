@@ -23,8 +23,8 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=0
-popupWidth=0
+popupHeight=539
+popupWidth=411
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
 DialogHeight=540
@@ -37,6 +37,7 @@ enableAnimations=true
 favoritesPortedToKAstats=true
 numberRows=3
 showDefaultEmailApp=false
+showDefaultInternetApp=false
 sidePanelVisibility={"Home directory":1,"Documents":1,"Computer":1,"Control Panel":1}
 stickOutOrb=true
 
@@ -163,9 +164,6 @@ wallpaperplugin=org.kde.image
 immutability=1
 plugin=io.github.haruno19.gadgets.calendar
 
-[Containments][25][Applets][26][Applets][27][Configuration][General]
-dayView=true
-
 [Containments][25][Applets][26][Applets][28]
 immutability=1
 plugin=io.github.haruno19.gadgets.devicebattery
@@ -182,9 +180,13 @@ plugin=io.github.haruno19.gadgets.llm
 immutability=1
 plugin=io.github.haruno19.gadgets.updates
 
+[Containments][25][Applets][26][Applets][32]
+immutability=1
+plugin=io.github.haruno19.gadgets.disks
+
 [Containments][25][Applets][26][General]
 dock=true
-itemOrdering={"io.github.haruno19.gadgets.calendar":0,"io.github.haruno19.gadgets.sysmon":2,"io.github.haruno19.gadgets.devicebattery":3,"io.github.haruno19.gadgets.llm":4,"io.github.haruno19.gadgets.updates":1}
+itemOrdering={"io.github.haruno19.gadgets.calendar":0,"io.github.haruno19.gadgets.sysmon":2,"io.github.haruno19.gadgets.devicebattery":4,"io.github.haruno19.gadgets.llm":5,"io.github.haruno19.gadgets.updates":1,"io.github.haruno19.gadgets.disks":3}
 location=0
 toolbox=2
 
