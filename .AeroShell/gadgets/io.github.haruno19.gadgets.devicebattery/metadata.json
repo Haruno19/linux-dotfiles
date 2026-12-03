@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "System Information",
+        "Description": "Battery levels of Bluetooth and other wireless devices, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "bluetooth",
+        "Id": "io.github.haruno19.gadgets.devicebattery",
+        "License": "GPL-2.0+",
+        "Name": "Device Battery"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

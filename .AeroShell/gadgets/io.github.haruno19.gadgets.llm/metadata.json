@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "Utilities",
+        "Description": "Which local LLM (llm) is loaded, with start and stop, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "applications-science",
+        "Id": "io.github.haruno19.gadgets.llm",
+        "License": "GPL-2.0+",
+        "Name": "Local Models"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

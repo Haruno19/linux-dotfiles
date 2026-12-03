@@ -256,6 +256,57 @@ Current patches:
 The login wallpaper lives in `/usr/share/sddm/themes/vista-theme-mod/background` (set it
 in System Settings > Login Screen); it isn't tracked here.
 
+### Sidebar gadgets
+
+VTP's Windows Sidebar (docked on the right) holds five gadgets of our own, in
+`.AeroShell/gadgets` (plain QML, no build). The three black glass ones share one look.
+
+- **Calendar** (`io.github.haruno19.gadgets.calendar`): a paper page with two views, like
+  the Windows 7 calendar gadget; it remembers the one that was open.
+  - Month view: the arrows or the mouse wheel change the month, clicking the title goes
+    back to the current one, and clicking a day opens it in the day view. Today is a
+    black glass tile, and the week starts on the locale's first day.
+  - Day view: the weekday on a black glass bar, the date large, the month and year
+    below. The arrows or the wheel change the day, clicking the bar goes back to today,
+    and clicking the page opens that month.
+- **Device Battery** (`io.github.haruno19.gadgets.devicebattery`): the battery of Bluetooth
+  and other wireless devices (the Magic Trackpad, headphones...) on a black glass tile,
+  with a Vista style meter (yellow at 30%, red at 15%). It reads the battery model of
+  Plasma's own battery applet (`org.kde.plasma.private.battery`), which follows devices
+  that disconnect and come back. It updates by itself and grows by one row per device.
+- **System Monitor** (`io.github.haruno19.gadgets.sysmon`): CPU (and its temperature),
+  RAM, GPU (and its temperature) and video memory, each with a meter (yellow from 75%,
+  red from 90%). It reads Plasma's sensors (ksystemstats, as System Monitor does).
+- **Local Models** (`io.github.haruno19.gadgets.llm`): the `llm` catalogue (`llm list`)
+  with a status light per model: gray off, pulsing amber loading, green ready, pulsing
+  blue generating ("on the LAN" in network mode). Hovering a model shows ▶ to load it
+  (`llm serve`, which unloads the current one) or ■ to unload it (`llm stop`). Its
+  `code/status.sh` reads the unit, the `llm` state file and llama-server's `/health`
+  and `/slots`.
+- **Updates** (`io.github.haruno19.gadgets.updates`): pending updates from
+  `checkupdates` (no root, its own copy of the sync db) and `yay -Qua`, 15 s after login
+  and then hourly. Plasma/Qt packages that `update.sh` holds are listed as "held".
+  **Install** opens Ghostty on `update.sh` (like `yay`, it asks before Plasma/Qt), and
+  the gadget checks again when that window closes. Its script is `code/check.sh`.
+
+They're installed by copying, not stowed: KPackage refuses package files that are
+symlinks pointing outside the package. After a fresh install, or after editing one:
+
+```bash
+~/.AeroShell/gadgets/install.sh && systemctl --user restart plasma-plasmashell
+```
+
+The **+ ◄ ►** bar at the top of the sidebar can be hidden: sidebar **Properties** >
+"Show the gadgets bar (+)": Always, On mouse over, or Never (set to Never here). That
+option is `patches/sidebar-toolbox-option.patch`. Without the bar, gadgets are added from
+the sidebar's right-click menu or its tray icon (**Add Gadgets...**).
+
+The sidebar and its gadgets are saved in
+`.config/plasma-io.gitgud.catpswin56.desktop-appletsrc`. To add one by hand: **Add
+Gadgets...** in the sidebar's right-click menu, then drag the gadget from the widget list
+onto the sidebar. Drag a gadget by its handle to reorder; the order is kept (with
+`sidebar-saved-order.patch`).
+
 ## Login screen on Wayland
 
 SDDM runs its login screen on KWin Wayland instead of Xorg

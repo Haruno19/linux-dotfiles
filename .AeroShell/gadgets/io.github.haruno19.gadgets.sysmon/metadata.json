@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "System Information",
+        "Description": "CPU, memory and GPU usage, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "utilities-system-monitor",
+        "Id": "io.github.haruno19.gadgets.sysmon",
+        "License": "GPL-2.0+",
+        "Name": "System Monitor"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
