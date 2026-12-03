@@ -261,8 +261,8 @@ in System Settings > Login Screen); it isn't tracked here.
 
 ### Sidebar gadgets
 
-VTP's Windows Sidebar (docked on the right) holds five gadgets of our own, in
-`.AeroShell/gadgets` (plain QML, no build). The three black glass ones share one look.
+VTP's Windows Sidebar (docked on the right) holds six gadgets of our own, in
+`.AeroShell/gadgets` (plain QML, no build). The black glass ones share one look.
 
 - **Calendar** (`io.github.haruno19.gadgets.calendar`): a paper page with two views, like
   the Windows 7 calendar gadget; it remembers the one that was open.
@@ -280,6 +280,10 @@ VTP's Windows Sidebar (docked on the right) holds five gadgets of our own, in
 - **System Monitor** (`io.github.haruno19.gadgets.sysmon`): CPU (and its temperature),
   RAM, GPU (and its temperature) and video memory, each with a meter (yellow from 75%,
   red from 90%). It reads Plasma's sensors (ksystemstats, as System Monitor does).
+- **Disks** (`io.github.haruno19.gadgets.disks`): every mounted disk (System for `/`,
+  then NVME, SSD, and USB drives while plugged in) with its free space and a meter
+  (yellow from 85% used, red from 95%). Clicking a disk opens it in Dolphin. It runs
+  `lsblk` every 30 s and leaves out `/boot` and swap.
 - **Local Models** (`io.github.haruno19.gadgets.llm`): the `llm` catalogue (`llm list`)
   with a status light per model: gray off, pulsing amber loading, green ready, pulsing
   blue generating ("on the LAN" in network mode). Hovering a model shows ▶ to load it
@@ -359,6 +363,25 @@ only has 32 and 48 px images, and KWin draws the desktop's at 32. The theme must
 screen runs as the `sddm` user. If it isn't, KWin logs `Failed to load cursor theme` (see
 `journalctl -b | grep "cursor theme"`). SDDM reads its config only when it starts, so a
 change here shows up after a reboot.
+
+## Touchpad gestures (InputActions)
+
+KWin's own touchpad gestures are fixed, so they're remapped with
+[InputActions](https://wiki.inputactions.org) (`inputactions-kwin`, a KWin plugin from
+the AUR, enabled as `kwin_gesturesEnabled` in `kwinrc`). Its config is
+`.config/inputactions/config.yaml`:
+
+- 3 fingers up or down: Overview (KWin's default is switching desktop vertically,
+  which does nothing with the 4 desktops in one row).
+
+Everything else is KWin's default: 3 or 4 fingers left/right slide between desktops,
+4 fingers up is Overview and down is Grid View. A matched gesture blocks KWin's built-in one. The
+plugin reloads the file when it changes; `inputactions config issues` checks it. Holding
+Backspace+Space+Enter for 2 s turns it off in an emergency.
+
+The plugin is built against the exact KWin version, so `update.sh` rebuilds it (from a
+clean build dir) right after it upgrades the held Plasma packages; it loads again at the
+next login. By hand: `yay -S --rebuild --answerclean All inputactions-kwin`.
 
 ## Local LLM server (`llm`)
 

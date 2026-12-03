@@ -277,6 +277,16 @@ rc=$?
 rm -f "$tmpconf"
 [ $rc -eq 0 ] || exit 1
 
+# 4b. AUR KWin plugins are built against the exact KWin version, so a new KWin
+# (it's in the plasma group, so only ever upgraded here) needs them rebuilt
+# from a clean build dir. They load again at the next login, like VTP.
+for p in inputactions-kwin; do
+    pacman -Q "$p" >/dev/null 2>&1 || continue
+    say "Rebuilding $p for the new KWin."
+    yay -S --rebuild --answerclean All --answerdiff None "$p" \
+        || say "Couldn't rebuild $p; run: yay -S --rebuild --answerclean All $p"
+done
+
 # 5. Rebuild
 if [ "$how" = switch ]; then
     # Everything is checked out at the new branch's tip; build exactly that

@@ -1,0 +1,16 @@
+# InputActions (AUR inputactions-kwin, a KWin plugin): touchpad gestures.
+# Docs: https://wiki.inputactions.org — reloads by itself when this file changes;
+# check it with `inputactions config issues`.
+#
+# KWin's own gestures stay as they are except where a trigger below matches:
+# a matching trigger blocks the swipe, so KWin never sees it.
+#   3/4 fingers left/right   KWin: switch desktop (follows the fingers)   unchanged
+#   4 fingers up / down      KWin: Overview / Grid View                   unchanged
+#   3 fingers up/down        was switch desktop (nothing with one row) -> Overview
+touchpad:
+  gestures:
+    - type: swipe
+      fingers: 3
+      direction: up_down
+      actions:
+        - plasma_shortcut: kwin,Overview

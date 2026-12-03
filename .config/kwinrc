@@ -4,7 +4,7 @@ Id_2=92af235b-1920-43fb-9c7b-193d96287fb0
 Id_3=f005365c-2e76-4432-8bdb-a6982b42ae56
 Id_4=091d5900-54e8-4bee-85a3-ab01c346a9cd
 Number=4
-Rows=2
+Rows=1
 
 [Effect-aeroglassblur]
 AccentColorGroup=7
@@ -50,6 +50,7 @@ blurEnabled=false
 dialogparentEnabled=false
 dimscreenaeroEnabled=true
 fadingpopupsEnabled=false
+kwin_gesturesEnabled=true
 libkwin_effect_smodsnapEnabled=true
 loginEnabled=false
 logoutEnabled=false
