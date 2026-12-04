@@ -10,7 +10,9 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import QtQuick.Templates as T
 import QtQuick.Window
+import Qt.labs.platform as Platform
 
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.sessions
@@ -164,6 +166,49 @@ QQC2.ApplicationWindow {
                         onActivated: index => selectedKey = win.actions[index].key
                         Keys.onReturnPressed: ok.clicked()
                         Keys.onEnterPressed: ok.clicked()
+
+                        // The KDE style draws a combo box's list as a flat, rounded
+                        // QML menu that Kvantum never touches. Open a real QMenu
+                        // instead (the dialog runs as a widgets app, so this is
+                        // Kvantum's Vista menu, like every right-click menu), right
+                        // under the box. The style's own popup stays empty and closed.
+                        popup: T.Popup {
+                            width: 0
+                            height: 0
+                            // the style reads popup.exit.running for its pressed look
+                            enter: Transition {}
+                            exit: Transition {}
+                            onAboutToShow: Qt.callLater(() => {
+                                close();
+                                listMenu.minimumWidth = choice.width + 2 * menuAnchor.shadow;
+                                listMenu.open(menuAnchor);
+                            })
+                        }
+                        Item {
+                            id: menuAnchor
+                            // Kvantum's menu window has a margin for its shadow
+                            // (menu_shadow_depth); line its frame up with the box
+                            readonly property int shadow: 4
+                            x: -shadow
+                            y: choice.height - shadow
+                        }
+                        Platform.Menu {
+                            id: listMenu
+                            Instantiator {
+                                model: win.actions
+                                delegate: Platform.MenuItem {
+                                    required property var modelData
+                                    required property int index
+                                    text: modelData.text
+                                    onTriggered: {
+                                        choice.selectedKey = modelData.key;
+                                        choice.forceActiveFocus();
+                                    }
+                                }
+                                onObjectAdded: (index, object) => listMenu.insertItem(index, object)
+                                onObjectRemoved: (index, object) => listMenu.removeItem(object)
+                            }
+                        }
                     }
                     QQC2.Label {
                         Layout.fillWidth: true
