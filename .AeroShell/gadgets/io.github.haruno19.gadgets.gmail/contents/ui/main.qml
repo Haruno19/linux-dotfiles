@@ -1,7 +1,8 @@
 /*
- * Gmail gadget for the VistaThemePlasma Windows Sidebar: the newest unread
- * mails in the inbox (at most 5), subject over sender. Click one to open it
- * in Gmail in the default browser. Read-only: nothing is marked as read.
+ * Gmail gadget for the VistaThemePlasma Windows Sidebar: the newest mails in
+ * the inbox (at most 5), subject over sender, unread ones in bold. Click one
+ * to open it in Gmail in the default browser. A status bar at the bottom has
+ * the unread count and a refresh button. Read-only: nothing is marked as read.
  *
  * Data: ../code/unread.py every 2 minutes (IMAP with an app password from
  * ~/.config/gmail-gadget/credentials).
@@ -12,6 +13,7 @@ import QtQuick.Layouts
 
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
+import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
@@ -24,7 +26,8 @@ PlasmoidItem {
 
     readonly property int gadgetWidth: 130
     readonly property int rowHeight: 30
-    readonly property int gadgetHeight: 12 + Math.max(1, mails.length) * rowHeight
+    readonly property int statusHeight: 22
+    readonly property int gadgetHeight: 12 + Math.max(1, mails.length) * rowHeight + statusHeight
 
     Layout.minimumWidth: gadgetWidth
     Layout.maximumWidth: gadgetWidth
@@ -39,12 +42,15 @@ PlasmoidItem {
 
     readonly property string fetchCmd: "python3 -I '" + decodeURIComponent(Qt.resolvedUrl("../code/unread.py").toString().replace(/^file:\/\//, "")) + "'"
 
-    // [{ subject, from, url }]
+    // [{ subject, from, unread, url }], newest first
     property var mails: []
+    property int unread: 0
     property bool loaded: false
+    property bool checking: false
     property string error: ""
 
     function refresh(): void {
+        checking = true;
         executable.connectSource(fetchCmd);
     }
 
@@ -61,9 +67,11 @@ PlasmoidItem {
                 r = { ok: false, error: "No data" };
             }
             root.loaded = true;
+            root.checking = false;
             if (r.ok) {
                 root.error = "";
                 root.mails = r.mails;
+                root.unread = r.unread;
             } else {
                 // keep the last list on a hiccup (offline etc.), say why if empty
                 root.error = r.error;
@@ -103,7 +111,7 @@ PlasmoidItem {
         }
 
         Column {
-            anchors { fill: tile; margins: 3 }
+            anchors { left: tile.left; right: tile.right; top: tile.top; margins: 3 }
 
             Repeater {
                 model: root.mails
@@ -137,8 +145,8 @@ PlasmoidItem {
                         elide: Text.ElideRight
                         font.family: root.fontFamily
                         font.pixelSize: 11
-                        font.bold: true
-                        color: "#ffffff"
+                        font.bold: row.modelData.unread
+                        color: row.modelData.unread ? "#ffffff" : "#d8ffffff"
                         style: Text.Raised
                         styleColor: "#80000000"
                     }
@@ -172,7 +180,7 @@ PlasmoidItem {
                     : root.error === "No credentials" ? "Not set up (see README)"
                     : root.error === "Sign-in failed" ? "Sign-in failed"
                     : root.error !== "" ? "Can't reach Gmail"
-                    : "No unread mail"
+                    : "Inbox is empty"
                 font.family: root.fontFamily
                 font.pixelSize: 11
                 color: "#b0ffffff"
@@ -184,6 +192,81 @@ PlasmoidItem {
                     onClicked: root.open("https://mail.google.com/mail/")
                 }
             }
+        }
+
+        // status bar: unread count on the left, refresh on the right
+        Item {
+            anchors { left: tile.left; right: tile.right; bottom: tile.bottom; margins: 1 }
+            height: root.statusHeight
+
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 1
+                color: "#50000000"
+            }
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 1 }
+                height: 1
+                color: "#20ffffff"
+            }
+
+            Text {
+                anchors { left: parent.left; leftMargin: 8; right: refreshButton.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                text: !root.loaded ? ""
+                    : root.error !== "" && root.mails.length > 0 ? "Offline"
+                    : root.error !== "" ? ""
+                    : root.unread === 0 ? "No unread mail"
+                    : root.unread === 1 ? "1 unread" : root.unread + " unread"
+                elide: Text.ElideRight
+                font.family: root.fontFamily
+                font.pixelSize: 10
+                font.bold: root.unread > 0 && root.error === ""
+                color: "#c0ffffff"
+            }
+
+            GlassButton {
+                id: refreshButton
+                anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                enabled: !root.checking
+                onClicked: root.refresh()
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 12
+                    source: "view-refresh"
+                }
+            }
+        }
+    }
+
+    // small glass button (same as the Updates gadget's)
+    component GlassButton: Rectangle {
+        id: btn
+        signal clicked()
+        width: 20
+        height: 17
+        radius: 3
+        opacity: enabled ? 1 : 0.6
+        border.color: "#d0000000"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: ma.pressed ? "#3a3a3a" : (ma.containsMouse ? "#7a7a7a" : "#5c5c5c") }
+            GradientStop { position: 0.49; color: ma.pressed ? "#2a2a2a" : (ma.containsMouse ? "#4a4a4a" : "#363636") }
+            GradientStop { position: 0.5; color: ma.pressed ? "#141414" : "#1c1c1c" }
+            GradientStop { position: 1.0; color: ma.pressed ? "#262626" : "#2e2e2e" }
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: 2
+            color: "transparent"
+            border.color: "#40ffffff"
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: btn.enabled
+            onClicked: btn.clicked()
         }
     }
 

@@ -284,13 +284,16 @@ VTP's Windows Sidebar (docked on the right) holds seven gadgets of our own, in
   then NVME, SSD, and USB drives while plugged in) with its free space and a meter
   (yellow from 85% used, red from 95%). Clicking a disk opens it in Dolphin. It runs
   `lsblk` every 30 s and leaves out `/boot` and swap.
-- **Gmail** (`io.github.haruno19.gadgets.gmail`): the newest unread mails in the inbox (at
-  most 5), subject over sender. Clicking one opens it in Gmail in the default browser
-  (Zen). It's read-only: `code/unread.py` opens the inbox read-only over IMAP every
-  2 minutes and fetches only the headers, so nothing is marked as read. It signs in
-  with an app password (myaccount.google.com > Security > App passwords; it needs
-  2-Step Verification) kept in `~/.config/gmail-gadget/credentials`, mode 600 and not
-  in this repo: the address on the first line, the app password on the second
+- **Gmail** (`io.github.haruno19.gadgets.gmail`): the newest mails in the inbox (at most
+  5), subject over sender, unread ones in bold, and a status bar with the unread count
+  and a refresh button. Clicking a mail opens it in Gmail in the default browser (Zen,
+  which shows links from other apps in its small "Little Zen" window unless Space
+  Routing sends them to a space). It's read-only: `code/unread.py` opens the inbox
+  read-only over IMAP every 2 minutes and fetches only the headers, so nothing is
+  marked as read. It signs in with an app password (myaccount.google.com > Security >
+  App passwords; it needs 2-Step Verification) kept in
+  `~/.config/gmail-gadget/credentials`, mode 600 and not in this repo: the address on
+  the first line, the app password on the second
   (KWallet is off here, so there's no secret service to keep it in). To set it up:
 
   ```bash

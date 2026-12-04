@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Newest unread mails in the Gmail inbox, for the Gmail sidebar gadget.
+"""Newest mails in the Gmail inbox (read or not), for the Gmail sidebar gadget.
 
 Read-only: the inbox is opened with EXAMINE (read-only) and only headers are
 fetched with BODY.PEEK, so nothing is ever marked as read or changed.
@@ -9,7 +9,8 @@ two lines: the Gmail address, then an app password
 (myaccount.google.com -> Security -> App passwords).
 
 Prints one JSON object:
-  {"ok": true, "unread": N, "mails": [{"subject", "from", "url"}, ...]}
+  {"ok": true, "unread": N, "mails": [{"subject", "from", "unread", "url"}, ...]}
+(newest first; "unread" at the top level counts every unread inbox mail)
   {"ok": false, "error": "short message"}
 """
 import email
@@ -60,41 +61,43 @@ def main():
         except imaplib.IMAP4.error:
             out({"ok": False, "error": "Sign-in failed"})
 
-        typ, _ = imap.select("INBOX", readonly=True)
+        typ, data = imap.select("INBOX", readonly=True)
         if typ != "OK":
             out({"ok": False, "error": "No inbox"})
+        total = int(data[0])
 
         typ, data = imap.uid("SEARCH", None, "UNSEEN")
-        uids = data[0].split() if typ == "OK" and data and data[0] else []
-        newest = sorted(uids, key=int)[-LIMIT:][::-1]
+        unread = len(data[0].split()) if typ == "OK" and data and data[0] else 0
 
+        # sequence numbers follow arrival order, so the last ones are the newest
         mails = []
-        if newest:
-            typ, data = imap.uid(
-                "FETCH", b",".join(newest),
-                "(X-GM-THRID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)])")
-            by_uid = {}
+        if total:
+            first = max(1, total - LIMIT + 1)
+            typ, data = imap.fetch(
+                "%d:%d" % (first, total),
+                "(UID FLAGS X-GM-THRID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)])")
             for part in data if typ == "OK" else []:
                 if not isinstance(part, tuple):
                     continue
                 meta = part[0].decode(errors="replace")
-                uid = re.search(r"UID (\d+)", meta)
+                seq = re.match(r"(\d+) ", meta)
+                flags = re.search(r"FLAGS \(([^)]*)\)", meta)
                 thrid = re.search(r"X-GM-THRID (\d+)", meta)
-                if not uid:
-                    continue
                 msg = email.message_from_bytes(part[1])
                 name, addr = email.utils.parseaddr(decode(msg.get("From")))
-                url = "https://mail.google.com/mail/u/%s/" % user
-                if thrid:
-                    url += "#inbox/%x" % int(thrid.group(1))
-                by_uid[uid.group(1).encode()] = {
+                # /mail/u/<address>/ gives a 404; authuser= picks the account
+                url = "https://mail.google.com/mail/?authuser=%s" % user
+                url += "#inbox/%x" % int(thrid.group(1)) if thrid else "#inbox"
+                mails.append({
+                    "seq": int(seq.group(1)) if seq else 0,
                     "subject": decode(msg.get("Subject")) or "(no subject)",
                     "from": name or addr,
+                    "unread": not (flags and "\\Seen" in flags.group(1)),
                     "url": url,
-                }
-            mails = [by_uid[u] for u in newest if u in by_uid]
+                })
+            mails.sort(key=lambda m: m.pop("seq"), reverse=True)
 
-        out({"ok": True, "unread": len(uids), "mails": mails})
+        out({"ok": True, "unread": unread, "mails": mails})
     except (OSError, socket.timeout, imaplib.IMAP4.abort):
         out({"ok": False, "error": "Offline"})
     finally:
