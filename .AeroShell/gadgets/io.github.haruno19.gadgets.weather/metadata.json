@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "Environment and Weather",
+        "Description": "Current weather and a 3-day forecast on a sky-coloured tile, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "weather-few-clouds",
+        "Id": "io.github.haruno19.gadgets.weather",
+        "License": "GPL-2.0+",
+        "Name": "Weather"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

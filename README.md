@@ -271,7 +271,7 @@ in System Settings > Login Screen); it isn't tracked here.
 
 ### Sidebar gadgets
 
-VTP's Windows Sidebar (docked on the right) holds nine gadgets of our own, in
+VTP's Windows Sidebar (docked on the right) holds ten gadgets of our own, in
 `.AeroShell/gadgets` (plain QML, no build). The black glass ones share one look.
 
 - **Calendar** (`io.github.haruno19.gadgets.calendar`): a paper page with two views, like
@@ -282,6 +282,14 @@ VTP's Windows Sidebar (docked on the right) holds nine gadgets of our own, in
   - Day view: the weekday on a black glass bar, the date large, the month and year
     below. The arrows or the wheel change the day, clicking the bar goes back to today,
     and clicking the page opens that month.
+- **Weather** (`io.github.haruno19.gadgets.weather`): a tile whose sky follows the weather
+  and the time of day (blue for sun, grey for clouds, slate for rain, pale for snow,
+  purple for storms, navy at night) with the Vista theme's weather icon, the
+  temperature, the condition and the city, and the next three days below. Hovering the
+  top shows feels-like, wind and humidity; clicking it folds the forecast away or back
+  (remembered, with a small triangle under the icon). The city is set from its right-click menu
+  (Set City..., "Naples" or "Naples, Italy"). `code/weather.py` asks Open-Meteo (no
+  key) every 30 minutes and keeps the city's coordinates in `~/.cache/weather-gadget`.
 - **Device Battery** (`io.github.haruno19.gadgets.devicebattery`): the battery of Bluetooth
   and other wireless devices (the Magic Trackpad, headphones...) on a black glass tile,
   with a Vista style meter (yellow at 30%, red at 15%). It reads the battery model of
