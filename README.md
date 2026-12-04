@@ -209,6 +209,11 @@ Current patches:
   screens on the lock screen (Win+L) too: its arrow (`login-*.png`, the same images as
   the login screen's) and its Switch User / Accessibility buttons (`images/button.svg`,
   the same file as the shell's `svgs/button.svg`).
+- `vistathemeplasma-icons/overview-small-add-icon.patch`: the Overview's "Add Virtual
+  Desktop" button stretches its `list-add` icon over the whole tile, and the Vista
+  theme's green cross only went up to 48 px, so it was blown up blurry and huge. It adds
+  64 and 128 px sizes that are the same cross centred on a larger transparent canvas.
+  Installed by hand with `cd /usr/share/icons && sudo git apply ...`.
 - `uac-polkit-agent/black-uac-dialog.patch`: the UAC password dialog's header banner is
   black instead of Vista's navy-to-teal, and the frame around the user picture
   (`qml/res/frame.png`) is the same black frame as the login screen's. The yellow banner
