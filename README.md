@@ -246,6 +246,11 @@ Current patches:
   into. Upstream declares the order table as `{}`, which QML reads as an empty block
   (undefined), and loads it only after the first sort, so the saved order was ignored
   (and every start logged "Cannot read property ... of undefined").
+- `sidebar-reshow-after-resume.patch`: the Windows Sidebar comes back after sleep. It's a
+  layer-shell window on one output, and the monitor disconnects while the PC sleeps, so
+  KWin closed it and nothing showed it again after unlocking. Now it's shown again
+  whenever it ends up hidden while it should be open (not collapsed, not in edit mode),
+  once there's a screen.
 - `sidebar-toolbox-option.patch`: a setting in the Windows Sidebar's Properties, "Show
   the gadgets bar (+)", to show its **+ ◄ ►** bar always, only on mouse over, or never.
   Without the bar, gadgets are added from the sidebar's right-click menu or its tray
