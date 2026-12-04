@@ -4,6 +4,9 @@
  * ready, loading or generating. Hover a model for its button: ▶ loads it
  * (`llm serve`, unloading the current one), ■ unloads it (`llm stop`).
  *
+ * Each row: the model's name, then its state, size and engine (llama.cpp or
+ * strata), so two builds of one model can be told apart.
+ *
  * Data: `llm list` for the catalogue, ../code/status.sh every few seconds.
  */
 import QtQuick
@@ -40,7 +43,7 @@ PlasmoidItem {
     readonly property string statusCmd: "bash '" + decodeURIComponent(Qt.resolvedUrl("../code/status.sh").toString().replace(/^file:\/\//, "")) + "'"
     readonly property string listCmd: "llm list"
 
-    // [{ id, name, size }]
+    // [{ id, name, size, engine }]
     property var models: []
     // from status.sh
     property string unitState: "inactive"
@@ -79,13 +82,14 @@ PlasmoidItem {
 
     function parseList(stdout: string): void {
         const out = [];
+        // `llm list` columns: MODEL  SIZE  ENGINE  CTX def/max  DESCRIPTION
         for (const line of stdout.split("\n").slice(1)) {
             const cols = line.slice(2).trim().split(/\s{2,}/);
-            if (cols.length < 4)
+            if (cols.length < 5)
                 continue;
             // "Qwen3.5 9B dense, UD-Q4_K_XL, ..." -> "Qwen3.5 9B dense"
-            const name = cols.slice(3).join("  ").split(/,| \(/)[0].trim();
-            out.push({ id: cols[0], name: name || cols[0], size: cols[1] });
+            const name = cols.slice(4).join("  ").split(/,| \(/)[0].trim();
+            out.push({ id: cols[0], name: name || cols[0], size: cols[1], engine: cols[2] });
         }
         models = out;
     }
@@ -212,10 +216,10 @@ PlasmoidItem {
                     Text {
                         anchors { left: label.left; right: label.right; top: label.bottom; topMargin: -1 }
                         text: row.waiting && row.st === "off" && root.currentModel !== row.modelData.id ? "Starting..."
-                            : row.st === "ready" ? (root.network ? "Ready · on the LAN" : "Ready")
+                            : row.st === "ready" ? (root.network ? "Ready · LAN · " : "Ready · ") + row.modelData.engine
                             : row.st === "busy" ? "Generating..."
                             : row.st === "loading" ? "Loading..."
-                            : "Off · " + row.modelData.size
+                            : "Off · " + row.modelData.size + " · " + row.modelData.engine
                         elide: Text.ElideRight
                         font.family: root.fontFamily
                         font.pixelSize: 9

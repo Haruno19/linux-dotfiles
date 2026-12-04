@@ -1,13 +1,15 @@
 #!/bin/bash
-# llm: serve one local model at a time with llama.cpp (Vulkan), as the systemd user service llm.service.
+# llm: serve one local model at a time, as the systemd user service llm.service. Engines: llama.cpp (Vulkan)
+# or Strata (HIP, ROCm 7.14 for gfx1010), chosen per model by ENGINE= in its model.conf.
 #
-#   llm list                         models in the catalogue (* = loaded), size, context default/max
+#   llm list                         models in the catalogue (* = loaded), size, engine, context default/max
 #   llm serve <model> [opts...]      load a model; replaces whatever is loaded.
 #                                    <model> = full id (qwen/qwen3.5-9b) or a unique part of it (qwen)
 #                                    opts:  network     listen on all interfaces (LAN), not just localhost
 #                                           --vision    also load the model's vision projector
 #                                           --max-ctx   use the model's max tested context instead of the default
-#                                           other flags go to llama-server and override model.conf, e.g. -c 16384
+#                                           other flags go to the engine (llama-server or strata-inkling) and
+#                                           override model.conf, e.g. -c 16384 (llama.cpp), --ctx 16384 (strata)
 #   llm serve                        reload the last served model with the same options
 #   llm stop                         unload the model, free VRAM
 #   llm status                       what's loaded, memory use, endpoint
@@ -18,8 +20,10 @@
 # Network mode: http://<hostname>.local:11434/v1. If ~/.config/llm/api-key exists (one key per line),
 # network mode requires it as "Authorization: Bearer <key>".
 set -euo pipefail
-ROOT=${LLM_ROOT:-/mnt/NVME/models}                                   # GGUF weights
-CONF=${LLM_CONF:-$(dirname "$(readlink -f "$0")")/models}          # model.conf files
+HERE=$(dirname "$(readlink -f "$0")")
+ROOT=${LLM_ROOT:-/mnt/NVME/models}                                   # weights
+CONF=${LLM_CONF:-$HERE/models}                                       # model.conf files
+STRATA_HOME=${STRATA_HOME:-$ROOT/engines/strata}                     # Strata checkout + venv + build (engines/strata/build.sh)
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/llm
 KEYFILE=${XDG_CONFIG_HOME:-$HOME/.config}/llm/api-key
 UNIT=llm.service
@@ -32,6 +36,15 @@ active() { systemctl --user is-active -q "$UNIT"; }
 current() { if active && [ -f "$STATE/current" ]; then head -1 "$STATE/current"; fi; }
 is_network() { tail -n +2 "$STATE/current" 2>/dev/null | grep -qxE -- '-{0,2}network'; }
 kfmt() { echo "$(( $1 / 1024 ))k"; }
+
+# Sources a model.conf into the current shell. WEIGHTS was called GGUF before engines other than llama.cpp.
+load_conf() {
+  DESC=""; ENGINE=llama.cpp; WEIGHTS=""; GGUF=""; MMPROJ=""; CTX=32768; MAXCTX=""; MEMMAX=""; ARGS=()
+  # shellcheck disable=SC1090
+  source "$CONF/$1/model.conf"
+  WEIGHTS=${WEIGHTS:-$GGUF}
+  case $ENGINE in llama.cpp|strata) ;; *) die "$1: unknown ENGINE '$ENGINE' (llama.cpp or strata)" ;; esac
+}
 
 resolve() {
   local q=$1 all m n
@@ -65,16 +78,14 @@ endpoints() {
 
 cmd_list() {
   local cur id; cur=$(current)
-  printf '  %-34s %6s  %-14s %s\n' MODEL SIZE "CTX def/max" DESCRIPTION
+  printf '  %-38s %6s  %-10s %-14s %s\n' MODEL SIZE ENGINE "CTX def/max" DESCRIPTION
   for id in $(models); do
     (
-      DESC=""; GGUF=""; MMPROJ=""; CTX=32768; MAXCTX=""
-      # shellcheck disable=SC1090
-      source "$CONF/$id/model.conf"
+      load_conf "$id"
       mark=" "; [ "$id" = "$cur" ] && mark="*"
-      if [ -f "$ROOT/$id/$GGUF" ]; then size=$(du -h --apparent-size "$ROOT/$id/$GGUF" | cut -f1); else size="missing"; fi
+      if [ -f "$ROOT/$id/$WEIGHTS" ]; then size=$(du -h --apparent-size "$ROOT/$id/$WEIGHTS" | cut -f1); else size="missing"; fi
       vis=""; [ -n "$MMPROJ" ] && [ -f "$ROOT/$id/$MMPROJ" ] && vis=" [vision]"
-      printf '%s %-34s %6s  %-14s %s%s\n' "$mark" "$id" "$size" "$(kfmt "$CTX") / $(kfmt "${MAXCTX:-$CTX}")" "$DESC" "$vis"
+      printf '%s %-38s %6s  %-10s %-14s %s%s\n' "$mark" "$id" "$size" "$ENGINE" "$(kfmt "$CTX") / $(kfmt "${MAXCTX:-$CTX}")" "$DESC" "$vis"
     )
   done
 }
@@ -108,6 +119,10 @@ cmd_serve() {
     printf '%s\n' "$id" "$@" > "$STATE/current"
   fi
   [ -n "$cur" ] && echo "unloading $cur"
+  # RAM cap of the unit for this model (MEMMAX in model.conf): an overrun kills only the server, not the desktop
+  ( load_conf "$id"
+    if [ -n "$MEMMAX" ]; then systemctl --user set-property --runtime "$UNIT" MemoryMax="$MEMMAX" MemorySwapMax=0
+    else systemctl --user set-property --runtime "$UNIT" MemoryMax=infinity MemorySwapMax=infinity; fi )
   systemctl --user restart "$UNIT"
   wait_ready "$id"
 }
@@ -121,40 +136,70 @@ cmd_status() {
   local cur; cur=$(current)
   if [ -z "$cur" ]; then echo "nothing loaded"; gpu_mem; return; fi
   local extra; extra=$(tail -n +2 "$STATE/current" | tr '\n' ' ')
-  echo "model:   $cur${extra:+   (options: $extra)}"
+  ( load_conf "$cur"; echo "model:   $cur${extra:+   (options: $extra)}   [$ENGINE]" )
   echo "since:   $(systemctl --user show -p ActiveEnterTimestamp --value "$UNIT")"
   echo "health:  $(curl -s "http://127.0.0.1:$PORT/health" || echo unreachable)"
   endpoints | sed 's/^  //'
   gpu_mem
 }
 
-# Called by llm.service: builds the llama-server command line for the selected model.
+# Called by llm.service: starts the selected model's engine in the foreground.
 cmd__run() {
   local -a L extra pass
   mapfile -t L < "$STATE/current"
   local id=${L[0]}; extra=("${L[@]:1}")
-  local dir=$ROOT/$id host=127.0.0.1
+  local dir=$ROOT/$id host=127.0.0.1 net=0 ctx
   [ -f "$CONF/$id/model.conf" ] || die "unknown model $id"
-  DESC=""; GGUF=""; MMPROJ=""; CTX=32768; MAXCTX=""; ARGS=()
-  # shellcheck disable=SC1091
-  source "$CONF/$id/model.conf"
+  load_conf "$id"
+  ctx=$CTX
   pass=()
   for a in "${extra[@]}"; do
     case $a in
-      network|--network)
-        host=0.0.0.0
-        [ -s "$KEYFILE" ] && pass+=(--api-key-file "$KEYFILE") ;;
+      network|--network) host=0.0.0.0; net=1 ;;
       --vision)
         [ -n "$MMPROJ" ] || die "$id has no vision projector"
+        [ "$ENGINE" = llama.cpp ] || die "$id: --vision is only set up for llama.cpp models"
         pass+=(--mmproj "$dir/$MMPROJ") ;;
-      --max-ctx) pass+=(-c "${MAXCTX:-$CTX}") ;;
+      --max-ctx) ctx=${MAXCTX:-$CTX} ;;
       *) pass+=("$a") ;;
     esac
   done
+  "run_$(tr . _ <<<"$ENGINE")"
+}
+
+run_llama_cpp() {
+  [ "$net" = 1 ] && [ -s "$KEYFILE" ] && pass+=(--api-key-file "$KEYFILE")
   set -x
-  exec llama-server -m "$dir/$GGUF" --alias "$id" \
+  exec llama-server -m "$dir/$WEIGHTS" --alias "$id" \
     --host "$host" --port "$PORT" --no-webui -np 1 --jinja -fa on --fit off -t 6 \
-    -c "$CTX" "${ARGS[@]}" "${pass[@]}"
+    -c "$ctx" "${ARGS[@]}" "${pass[@]}"
+}
+
+# Strata: its API server (terminal/serve/server.py) keeps one strata-inkling engine resident. The run config is
+# written to $STATE/strata.json, the engine's own log goes to $STATE/strata-engine.log; the tokenizer is <weights dir>/tokenizer, the DFlash 2 drafter
+# <weights dir>/dflash2.safetensors. (Strata's on-disk conversation cache is not supported by this HIP build.)
+run_strata() {
+  local exe=$STRATA_HOME/build-hip/src/inkling2/strata-inkling cfg=$STATE/strata.json
+  [ -x "$exe" ] || die "Strata engine not built: $exe (run $HERE/engines/strata/build.sh)"
+  # shellcheck disable=SC1091
+  source "$HERE/engines/strata/env.sh"
+  python3 - "$cfg" "$id" "$exe" "$STRATA_HOME" "$dir" \
+      --native "$dir/$WEIGHTS" --ctx "$ctx" --threads 6 "${ARGS[@]}" "${pass[@]}" <<'PY'
+import json, sys
+cfg, mid, exe, home, wdir, *args = sys.argv[1:]
+json.dump({"exe": exe, "args": args, "cwd": home + "/terminal",
+           "tokenizer": wdir + "/tokenizer", "model_name": mid, "conversation_cache_gb": 0, "log": cfg[:-len(".json")] + "-engine.log"},
+          open(cfg, "w"), indent=1)
+PY
+  local -a key=(--no-api-key)
+  if [ "$net" = 1 ] && [ -s "$KEYFILE" ]; then
+    STRATA_API_KEY=$(grep -v '^[[:space:]]*$' "$KEYFILE" | paste -sd,); export STRATA_API_KEY; key=()
+  fi
+  cd "$STRATA_HOME/terminal"
+  export PYTHONUNBUFFERED=1
+  set -x
+  exec "$STRATA_HOME/.venv/bin/python" -m serve.server --engine strata --config "$cfg" \
+    --host "$host" --port "$PORT" "${key[@]}"
 }
 
 case ${1:-help} in
@@ -164,6 +209,6 @@ case ${1:-help} in
   status|ps)  cmd_status ;;
   logs|log)   shift; exec journalctl --user -u "$UNIT" -o cat --no-pager -n 100 "$@" ;;
   _run)       cmd__run ;;
-  help|-h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;
   *) die "unknown command '$1' (try: llm help)" ;;
 esac

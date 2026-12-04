@@ -430,14 +430,15 @@ next login. By hand: `yay -S --rebuild --answerclean All inputactions-kwin`.
 
 ## Local LLM server (`llm`)
 
-`llm/llm` manages a llama.cpp server (AUR `llama.cpp-vulkan-bin`, Vulkan on the RX 5700 XT).
+`llm/llm` manages a local model server on the RX 5700 XT. The engine is set per model (`ENGINE=` in its `model.conf`):
+llama.cpp (AUR `llama.cpp-vulkan-bin`, Vulkan) or Strata (HIP on ROCm 7.14, built by `llm/engines/strata/build.sh`).
 It serves one model at a time through the systemd user unit `.config/systemd/user/llm.service`.
 That unit is stowed but never enabled, so nothing loads at login. The API is at
 `http://127.0.0.1:11434/v1`; `/v1/responses` and `/v1/chat/completions` are both there.
 
 ```
-llm list                        models, size, context default/max (* = loaded)
-llm serve <model> [network] [--vision] [--max-ctx] [llama-server flags]
+llm list                        models, size, engine, context default/max (* = loaded)
+llm serve <model> [network] [--vision] [--max-ctx] [engine flags]
 llm serve | stop | status | logs [-f]
 ```
 

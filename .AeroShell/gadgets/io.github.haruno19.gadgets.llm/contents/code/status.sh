@@ -3,7 +3,7 @@
 #   state=active|activating|inactive|failed   (the llm.service user unit)
 #   model=<id>      the selected model (the one loaded when state is active)
 #   network=1       serving on the LAN
-#   health=<code>   llama-server /health: 200 ready, 503 still loading
+#   health=<code>   /health of llama-server or Strata: 200 ready, 503 (or no answer) still loading
 #   busy=1          a request is being processed
 st=$(systemctl --user is-active llm 2>/dev/null)
 echo "state=$st"

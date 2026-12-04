@@ -1,5 +1,5 @@
 [Unit]
-Description=Local LLM server (llama.cpp, one model at a time; managed by `llm serve` / `llm stop`)
+Description=Local LLM server (llama.cpp or Strata, one model at a time; managed by `llm serve` / `llm stop`)
 ConditionPathExists=/mnt/NVME/models/llm
 
 [Service]
