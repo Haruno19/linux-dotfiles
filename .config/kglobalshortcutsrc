@@ -314,3 +314,6 @@ toggle do not disturb=none,none,Toggle do not disturb
 
 [services][albert.desktop]
 _launch=none
+
+[services][com.mitchellh.ghostty.desktop]
+_launch=Ctrl+Return\tCtrl+Alt+T
