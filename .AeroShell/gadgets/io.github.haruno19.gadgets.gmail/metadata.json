@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "Online Services",
+        "Description": "The newest unread mails in the Gmail inbox, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "mail-unread",
+        "Id": "io.github.haruno19.gadgets.gmail",
+        "License": "GPL-2.0+",
+        "Name": "Gmail"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

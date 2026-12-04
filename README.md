@@ -261,7 +261,7 @@ in System Settings > Login Screen); it isn't tracked here.
 
 ### Sidebar gadgets
 
-VTP's Windows Sidebar (docked on the right) holds six gadgets of our own, in
+VTP's Windows Sidebar (docked on the right) holds seven gadgets of our own, in
 `.AeroShell/gadgets` (plain QML, no build). The black glass ones share one look.
 
 - **Calendar** (`io.github.haruno19.gadgets.calendar`): a paper page with two views, like
@@ -284,6 +284,19 @@ VTP's Windows Sidebar (docked on the right) holds six gadgets of our own, in
   then NVME, SSD, and USB drives while plugged in) with its free space and a meter
   (yellow from 85% used, red from 95%). Clicking a disk opens it in Dolphin. It runs
   `lsblk` every 30 s and leaves out `/boot` and swap.
+- **Gmail** (`io.github.haruno19.gadgets.gmail`): the newest unread mails in the inbox (at
+  most 5), subject over sender. Clicking one opens it in Gmail in the default browser
+  (Zen). It's read-only: `code/unread.py` opens the inbox read-only over IMAP every
+  2 minutes and fetches only the headers, so nothing is marked as read. It signs in
+  with an app password (myaccount.google.com > Security > App passwords; it needs
+  2-Step Verification) kept in `~/.config/gmail-gadget/credentials`, mode 600 and not
+  in this repo: the address on the first line, the app password on the second
+  (KWallet is off here, so there's no secret service to keep it in). To set it up:
+
+  ```bash
+  mkdir -p -m 700 ~/.config/gmail-gadget && (umask 077; read -r "a?Address: " && read -rs "p?App password: " && echo && printf '%s\n%s\n' "$a" "$p" > ~/.config/gmail-gadget/credentials)
+  ```
+
 - **Local Models** (`io.github.haruno19.gadgets.llm`): the `llm` catalogue (`llm list`)
   with a status light per model: gray off, pulsing amber loading, green ready, pulsing
   blue generating ("on the LAN" in network mode). Hovering a model shows ▶ to load it
