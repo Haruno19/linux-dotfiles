@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "Online Services",
+        "Description": "Your open pull requests and review requests on GitHub, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "vcs-pull-request",
+        "Id": "io.github.haruno19.gadgets.github",
+        "License": "GPL-2.0+",
+        "Name": "GitHub"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

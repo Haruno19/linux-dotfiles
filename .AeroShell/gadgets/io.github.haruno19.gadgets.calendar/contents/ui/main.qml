@@ -201,7 +201,9 @@ PlasmoidItem {
                 id: grid
                 anchors { horizontalCenter: parent.horizontalCenter; top: rule.bottom; topMargin: 2 }
                 columns: 7
-                readonly property int cellW: 16
+                // the page's whole width (the sidebar stretches gadgets past 130 px),
+                // minus a small margin on each side
+                readonly property real cellW: (page.width - 8) / 7
                 readonly property int cellH: 14
 
                 // weekday initials

@@ -271,7 +271,7 @@ in System Settings > Login Screen); it isn't tracked here.
 
 ### Sidebar gadgets
 
-VTP's Windows Sidebar (docked on the right) holds seven gadgets of our own, in
+VTP's Windows Sidebar (docked on the right) holds nine gadgets of our own, in
 `.AeroShell/gadgets` (plain QML, no build). The black glass ones share one look.
 
 - **Calendar** (`io.github.haruno19.gadgets.calendar`): a paper page with two views, like
@@ -290,6 +290,12 @@ VTP's Windows Sidebar (docked on the right) holds seven gadgets of our own, in
 - **System Monitor** (`io.github.haruno19.gadgets.sysmon`): CPU (and its temperature),
   RAM, GPU (and its temperature) and video memory, each with a meter (yellow from 75%,
   red from 90%). It reads Plasma's sensors (ksystemstats, as System Monitor does).
+- **Network** (`io.github.haruno19.gadgets.network`): the connection (wifi name and a
+  four-bar signal meter), download and upload speed with a one-minute graph (green
+  download, orange upload), and the ping to the router and to the internet (1.1.1.1)
+  with a light each: green under 60 ms, yellow under 150 ms, red above or no reply.
+  Clicking the speeds row folds the graph away or back (remembered). Speeds and wifi
+  come from Plasma's sensors; `code/ping.sh` pings both every 2 s.
 - **Disks** (`io.github.haruno19.gadgets.disks`): every mounted disk (System for `/`,
   then NVME, SSD, and USB drives while plugged in) with its free space and a meter
   (yellow from 85% used, red from 95%). Clicking a disk opens it in Dolphin. It runs
@@ -310,6 +316,11 @@ VTP's Windows Sidebar (docked on the right) holds seven gadgets of our own, in
   mkdir -p -m 700 ~/.config/gmail-gadget && (umask 077; read -r "a?Address: " && read -rs "p?App password: " && echo && printf '%s\n%s\n' "$a" "$p" > ~/.config/gmail-gadget/credentials)
   ```
 
+- **GitHub** (`io.github.haruno19.gadgets.github`): pull requests waiting for your review,
+  then your own open ones (at most 5), with a light for their checks (green passed, red
+  failed, pulsing amber running, gray none) and a tag (review, draft, approved, changes).
+  Clicking one opens it in the browser; a status bar has the counts and a refresh button.
+  `code/prs.py` runs one `gh api graphql` query every 5 minutes, with `gh`'s own sign-in.
 - **Local Models** (`io.github.haruno19.gadgets.llm`): the `llm` catalogue (`llm list`)
   with a status light per model: gray off, pulsing amber loading, green ready, pulsing
   blue generating ("on the LAN" in network mode). Hovering a model shows ▶ to load it
