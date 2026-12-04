@@ -168,12 +168,16 @@ PlasmoidItem {
                     }
 
                     Text {
+                        // 0% on a connected device means it hasn't sent a reading yet
+                        // (the kernel starts every new connection at 0, status Unknown;
+                        // the Magic Trackpad reports a while after it connects)
+                        readonly property bool noReading: row.model.Percent <= 0 && row.model.ChargeState !== BatteryControlModel.Charging
                         anchors { left: bar.right; leftMargin: 5; verticalCenter: bar.verticalCenter }
-                        text: (row.model.ChargeState === BatteryControlModel.Charging ? "⚡" : "") + row.model.Percent + "%"
+                        text: noReading ? "—" : (row.model.ChargeState === BatteryControlModel.Charging ? "⚡" : "") + row.model.Percent + "%"
                         font.family: root.fontFamily
                         font.pixelSize: 10
                         font.bold: true
-                        color: "#ffffff"
+                        color: noReading ? "#b0ffffff" : "#ffffff"
                     }
                 }
             }
