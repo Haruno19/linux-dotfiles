@@ -31,7 +31,7 @@ PlasmoidItem {
     readonly property int gadgetHeight: 12 + 34
                                         + (listed > 0 ? listed * lineHeight + 4 : 0)
                                         + (updates.length > maxListed ? lineHeight : 0)
-                                        + 24
+                                        + (updates.length > 0 ? 24 : 0)
 
     Layout.minimumWidth: gadgetWidth
     Layout.maximumWidth: gadgetWidth
@@ -142,7 +142,7 @@ PlasmoidItem {
             }
             Text {
                 id: title
-                anchors { left: icon.right; leftMargin: 5; right: parent.right; top: parent.top; topMargin: 3 }
+                anchors { left: icon.right; leftMargin: 5; right: refreshButton.left; rightMargin: 3; top: parent.top; topMargin: 3 }
                 text: root.lastCheck.getTime() > 0 || !root.checking
                       ? (root.lastCheck.getTime() > 0
                          ? (root.updates.length === 0 ? "Up to date"
@@ -158,7 +158,7 @@ PlasmoidItem {
                 styleColor: "#80000000"
             }
             Text {
-                anchors { left: title.left; right: parent.right; top: title.bottom; topMargin: -1 }
+                anchors { left: title.left; right: refreshButton.left; rightMargin: 3; top: title.bottom; topMargin: -1 }
                 text: {
                     if (root.checking) return "Checking...";
                     if (root.error) return root.error;
@@ -174,6 +174,20 @@ PlasmoidItem {
                 font.family: root.fontFamily
                 font.pixelSize: 9
                 color: root.error ? "#ffb0a0" : "#b0ffffff"
+            }
+
+            GlassButton {
+                id: refreshButton
+                anchors { right: parent.right; rightMargin: 2; top: parent.top; topMargin: 2 }
+                enabled: !root.checking
+                width: 20
+                onClicked: root.check()
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 12
+                    source: "view-refresh"
+                }
             }
         }
 
@@ -239,17 +253,6 @@ PlasmoidItem {
                 onClicked: {
                     root.updating = true;
                     executable.connectSource(root.updateCmd);
-                }
-            }
-            GlassButton {
-                enabled: !root.checking
-                width: 20
-                onClicked: root.check()
-                Kirigami.Icon {
-                    anchors.centerIn: parent
-                    width: 12
-                    height: 12
-                    source: "view-refresh"
                 }
             }
         }
