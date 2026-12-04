@@ -5,14 +5,12 @@ bold-is-bright = false
 window-height = 21
 window-width = 82
 
-window-title-font-family = "Anthropic Mono Web"
 
-font-family = "MesloLG Nerd Font Mono"
 font-size = 10
 
 keybind = ctrl+opt+enter=ignore
 
-background-opacity = 0.94
+background-opacity = 0.90
 
 window-padding-x = 4
 window-padding-y = 2

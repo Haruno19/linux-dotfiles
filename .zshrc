@@ -2,6 +2,8 @@
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
+PATH="$HOME/.cargo/bin:$PATH"
+
 setopt HIST_IGNORE_DUPS SHARE_HISTORY HIST_IGNORE_SPACE
 
 git_prompt_info() {
