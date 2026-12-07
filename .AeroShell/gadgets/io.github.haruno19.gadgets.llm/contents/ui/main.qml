@@ -2,7 +2,8 @@
  * Local Models gadget for the VistaThemePlasma Windows Sidebar: the models of
  * the `llm` manager (~/dotfiles/llm), which one is loaded and whether it's
  * ready, loading or generating. Hover a model for its button: ▶ loads it
- * (`llm serve`, unloading the current one), ■ unloads it (`llm stop`).
+ * (`llm serve`, unloading the current one; right-click it to serve on the LAN,
+ * `llm serve <id> network`), ■ unloads it (`llm stop`).
  *
  * Each row: the model's name, then its state, size and engine (llama.cpp or
  * strata), so two builds of one model can be told apart.
@@ -68,10 +69,10 @@ PlasmoidItem {
     function run(cmd: string): void {
         executable.connectSource(cmd);
     }
-    function serve(id: string): void {
+    function serve(id: string, lan: bool): void {
         pending = id;
         // detached: `llm serve` waits until the model is ready
-        run("setsid -f llm serve '" + id + "' >/dev/null 2>&1");
+        run("setsid -f llm serve '" + id + "'" + (lan ? " network" : "") + " >/dev/null 2>&1");
         pendingTimer.restart();
     }
     function stop(): void {
@@ -231,7 +232,8 @@ PlasmoidItem {
                         anchors { right: parent.right; rightMargin: 3; verticalCenter: parent.verticalCenter }
                         visible: hover.hovered
                         stopButton: row.st !== "off"
-                        onClicked: stopButton ? root.stop() : root.serve(row.modelData.id)
+                        onClicked: stopButton ? root.stop() : root.serve(row.modelData.id, false)
+                        onRightClicked: root.serve(row.modelData.id, true)
                     }
                 }
             }
@@ -255,6 +257,7 @@ PlasmoidItem {
         id: btn
         property bool stopButton: false
         signal clicked()
+        signal rightClicked()     // ▶ only: serve on the LAN
         width: 17
         height: 17
         radius: 3
@@ -296,7 +299,9 @@ PlasmoidItem {
             id: ma
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: btn.clicked()
+            // taking the right button here keeps the gadget's own menu from opening
+            acceptedButtons: btn.stopButton ? Qt.LeftButton : (Qt.LeftButton | Qt.RightButton)
+            onClicked: mouse => mouse.button === Qt.RightButton ? btn.rightClicked() : btn.clicked()
         }
     }
 

@@ -278,7 +278,7 @@ VTP's Windows Sidebar (docked on the right) holds ten gadgets of our own, in
   the Windows 7 calendar gadget; it remembers the one that was open.
   - Month view: the arrows or the mouse wheel change the month, clicking the title goes
     back to the current one, and clicking a day opens it in the day view. Today is a
-    black glass tile, and the week starts on the locale's first day.
+    black glass tile, and the week starts on Monday.
   - Day view: the weekday on a black glass bar, the date large, the month and year
     below. The arrows or the wheel change the day, clicking the bar goes back to today,
     and clicking the page opens that month.
@@ -332,9 +332,9 @@ VTP's Windows Sidebar (docked on the right) holds ten gadgets of our own, in
 - **Local Models** (`io.github.haruno19.gadgets.llm`): the `llm` catalogue (`llm list`)
   with a status light per model: gray off, pulsing amber loading, green ready, pulsing
   blue generating ("on the LAN" in network mode). Hovering a model shows ▶ to load it
-  (`llm serve`, which unloads the current one) or ■ to unload it (`llm stop`). Its
-  `code/status.sh` reads the unit, the `llm` state file and llama-server's `/health`
-  and `/slots`.
+  (`llm serve`, which unloads the current one; right-click it to serve on the LAN) or ■
+  to unload it (`llm stop`). Its `code/status.sh` reads the unit, the `llm` state file
+  and the server's `/health`, `/slots` and (for Strata) `/status`.
 - **Updates** (`io.github.haruno19.gadgets.updates`): pending updates from
   `checkupdates` (no root, its own copy of the sync db) and `yay -Qua`, 15 s after login
   and then hourly. Plasma/Qt packages that `update.sh` holds are listed as "held".

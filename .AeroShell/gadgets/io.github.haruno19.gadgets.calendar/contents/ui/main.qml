@@ -74,10 +74,11 @@ PlasmoidItem {
         shown = new Date(today.getFullYear(), today.getMonth(), 1);
     }
 
+    readonly property int firstDay: 1                       // the week starts on Monday (0 = Sunday)
+
     // the 42 dates of the grid: the shown month, padded with the days around it
     readonly property var cells: {
-        const first = Qt.locale().firstDayOfWeek;            // 0 = Sunday
-        const lead = (shown.getDay() - first + 7) % 7;
+        const lead = (shown.getDay() - root.firstDay + 7) % 7;
         const out = [];
         for (let i = 0; i < 42; i++)
             out.push(new Date(shown.getFullYear(), shown.getMonth(), 1 - lead + i));
@@ -215,7 +216,7 @@ PlasmoidItem {
                         height: grid.cellH
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
-                        text: Qt.locale().dayName((Qt.locale().firstDayOfWeek + index) % 7, Locale.NarrowFormat)
+                        text: Qt.locale().dayName((root.firstDay + index) % 7, Locale.NarrowFormat)
                         font.family: root.fontFamily
                         font.pixelSize: 9
                         color: root.labelColor
