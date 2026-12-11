@@ -3,13 +3,15 @@
 # or Strata (HIP, ROCm 7.14 for gfx1010), chosen per model by ENGINE= in its model.conf.
 #
 #   llm list                         models in the catalogue (* = loaded), size, engine, context default/max
+#   llm list --gadget                only the models enabled in gadget.conf, in its order (the sidebar gadget's list)
 #   llm serve <model> [opts...]      load a model; replaces whatever is loaded.
 #                                    <model> = full id (qwen/qwen3.5-9b) or a unique part of it (qwen)
 #                                    opts:  network     listen on all interfaces (LAN), not just localhost
 #                                           --vision    also load the model's vision projector
 #                                           --max-ctx   use the model's max tested context instead of the default
-#                                           other flags go to the engine (llama-server or strata-inkling) and
-#                                           override model.conf, e.g. -c 16384 (llama.cpp), --ctx 16384 (strata)
+#                                           other flags go to the engine (llama-server, strata-inkling or
+#                                           strata-q4-lite) and override model.conf, e.g. -c 16384 (llama.cpp),
+#                                           --ctx 16384 (Strata Inkling), --max-ctx 16384 (Strata Qwen4)
 #   llm serve                        reload the last served model with the same options
 #   llm stop                         unload the model, free VRAM
 #   llm status                       what's loaded, memory use, endpoint
@@ -23,6 +25,7 @@ set -euo pipefail
 HERE=$(dirname "$(readlink -f "$0")")
 ROOT=${LLM_ROOT:-/mnt/NVME/models}                                   # weights
 CONF=${LLM_CONF:-$HERE/models}                                       # model.conf files
+GADGET_CONF=${LLM_GADGET_CONF:-$HERE/gadget.conf}                    # models shown by the sidebar gadget
 STRATA_HOME=${STRATA_HOME:-$ROOT/engines/strata}                     # Strata checkout + venv + build (engines/strata/build.sh)
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/llm
 KEYFILE=${XDG_CONFIG_HOME:-$HOME/.config}/llm/api-key
@@ -39,11 +42,12 @@ kfmt() { echo "$(( $1 / 1024 ))k"; }
 
 # Sources a model.conf into the current shell. WEIGHTS was called GGUF before engines other than llama.cpp.
 load_conf() {
-  DESC=""; ENGINE=llama.cpp; WEIGHTS=""; GGUF=""; MMPROJ=""; CTX=32768; MAXCTX=""; MEMMAX=""; ARGS=()
+  DESC=""; ENGINE=llama.cpp; STRATA_ENGINE=inkling; WEIGHTS=""; GGUF=""; MMPROJ=""; PLE=""; CTX=32768; MAXCTX=""; MEMMAX=""; ARGS=()
   # shellcheck disable=SC1090
   source "$CONF/$1/model.conf"
   WEIGHTS=${WEIGHTS:-$GGUF}
   case $ENGINE in llama.cpp|strata) ;; *) die "$1: unknown ENGINE '$ENGINE' (llama.cpp or strata)" ;; esac
+  case $STRATA_ENGINE in inkling|q4-lite) ;; *) die "$1: unknown STRATA_ENGINE '$STRATA_ENGINE' (inkling or q4-lite)" ;; esac
 }
 
 resolve() {
@@ -76,10 +80,25 @@ endpoints() {
   fi
 }
 
+# The gadget's models: the uncommented ids of gadget.conf, in file order, that exist in the catalogue.
+# Without the file, every model.
+gadget_models() {
+  [ -f "$GADGET_CONF" ] || { models; return; }
+  local all; all=$(models)
+  sed 's/#.*//; s/[[:space:]]//g; /^$/d' "$GADGET_CONF" | while read -r id; do
+    if grep -qxF -- "$id" <<<"$all"; then echo "$id"; else echo "llm: $GADGET_CONF: no model '$id'" >&2; fi
+  done
+}
+
 cmd_list() {
-  local cur id; cur=$(current)
+  local cur id ids; cur=$(current)
+  case ${1-} in
+    "") ids=$(models) ;;
+    --gadget) ids=$(gadget_models) ;;
+    *) die "usage: llm list [--gadget]" ;;
+  esac
   printf '  %-38s %6s  %-10s %-14s %s\n' MODEL SIZE ENGINE "CTX def/max" DESCRIPTION
-  for id in $(models); do
+  for id in $ids; do
     (
       load_conf "$id"
       mark=" "; [ "$id" = "$cur" ] && mark="*"
@@ -175,22 +194,49 @@ run_llama_cpp() {
     -c "$ctx" "${ARGS[@]}" "${pass[@]}"
 }
 
-# Strata: its API server (terminal/serve/server.py) keeps one strata-inkling engine resident. The run config is
-# written to $STATE/strata.json, the engine's own log goes to $STATE/strata-engine.log; the tokenizer is <weights dir>/tokenizer, the DFlash 2 drafter
-# <weights dir>/dflash2.safetensors. (Strata's on-disk conversation cache is not supported by this HIP build.)
+# Strata: its API server (terminal/serve/server.py) keeps one engine resident, chosen by STRATA_ENGINE:
+#   inkling  strata-inkling (Inkling 2 Mini). ARGS and extra flags go into the run config; the DFlash 2 drafter is
+#            <weights dir>/dflash2.safetensors.
+#   q4-lite  strata-q4-lite (Qwen4-35B-A3B .strata packs), started through engines/strata/strata-q4-lite. The run
+#            config is made with Strata's own qwen4_family.engine_args (--model, --ple-gguf <weights dir>/$PLE,
+#            --max-ctx, --kv int8); ARGS and extra flags go straight to the engine (the server would drop them).
+# The run config is $STATE/strata.json, the engine's own log $STATE/strata-engine.log, the tokenizer
+# <weights dir>/tokenizer. (Strata's on-disk conversation cache is not supported by this HIP build.)
 run_strata() {
-  local exe=$STRATA_HOME/build-hip/src/inkling2/strata-inkling cfg=$STATE/strata.json
+  local exe cfg=$STATE/strata.json
+  case $STRATA_ENGINE in
+    inkling) exe=$STRATA_HOME/build-hip/src/inkling2/strata-inkling ;;
+    q4-lite) exe=$STRATA_HOME/build-q4-hip/strata-q4-lite ;;
+  esac
   [ -x "$exe" ] || die "Strata engine not built: $exe (run $HERE/engines/strata/build.sh)"
   # shellcheck disable=SC1091
   source "$HERE/engines/strata/env.sh"
-  python3 - "$cfg" "$id" "$exe" "$STRATA_HOME" "$dir" \
-      --native "$dir/$WEIGHTS" --ctx "$ctx" --threads 6 "${ARGS[@]}" "${pass[@]}" <<'PY'
+  if [ "$STRATA_ENGINE" = q4-lite ]; then
+    [ -n "$PLE" ] && [ -f "$dir/$PLE" ] || die "$id: the PLE table (PLE= in model.conf) is missing in $dir"
+    export STRATA_Q4_EXE=$exe
+    STRATA_Q4_EXTRA=$(printf '%s\n' "${ARGS[@]}" "${pass[@]}"); export STRATA_Q4_EXTRA
+    "$STRATA_HOME/.venv/bin/python" -I - "$cfg" "$id" "$HERE/engines/strata/strata-q4-lite" "$STRATA_HOME" "$dir" \
+        "$WEIGHTS" "$PLE" "$ctx" <<'PY'
+import json, sys
+cfg, mid, exe, home, wdir, weights, ple, ctx = sys.argv[1:]
+sys.path[:0] = [home + "/terminal", home + "/terminal/tools"]
+from strata_control import qwen4_family as F
+args = F.engine_args(f"{wdir}/{weights}", ple=f"{wdir}/{ple}", ctx=int(ctx), backend="hip")
+json.dump({"exe": exe, "args": args, "cwd": home + "/terminal", "tokenizer": wdir + "/tokenizer", "model_name": mid,
+           "arch": F.ARCH, "backend": "hip", "lib_dirs": [], "drafting": "off", "conversation_cache_gb": 0,
+           "log": cfg[:-len(".json")] + "-engine.log", **F.effort_keys(F.DEFAULT_EFFORT)},
+          open(cfg, "w"), indent=1)
+PY
+  else
+    python3 - "$cfg" "$id" "$exe" "$STRATA_HOME" "$dir" \
+        --native "$dir/$WEIGHTS" --ctx "$ctx" --threads 6 "${ARGS[@]}" "${pass[@]}" <<'PY'
 import json, sys
 cfg, mid, exe, home, wdir, *args = sys.argv[1:]
 json.dump({"exe": exe, "args": args, "cwd": home + "/terminal",
            "tokenizer": wdir + "/tokenizer", "model_name": mid, "conversation_cache_gb": 0, "log": cfg[:-len(".json")] + "-engine.log"},
           open(cfg, "w"), indent=1)
 PY
+  fi
   local -a key=(--no-api-key)
   if [ "$net" = 1 ] && [ -s "$KEYFILE" ]; then
     STRATA_API_KEY=$(grep -v '^[[:space:]]*$' "$KEYFILE" | paste -sd,); export STRATA_API_KEY; key=()
@@ -203,7 +249,7 @@ PY
 }
 
 case ${1:-help} in
-  list|ls)    cmd_list ;;
+  list|ls)    shift; cmd_list "$@" ;;
   serve|load) shift; cmd_serve "$@" ;;
   stop|unload) cmd_stop ;;
   status|ps)  cmd_status ;;

@@ -1,0 +1,17 @@
+#!/bin/bash
+# Wrapper around Strata's Qwen4 engine (strata-q4-lite), used by `llm` for STRATA_ENGINE=q4-lite models.
+#
+# Strata's API server only passes the engine flags in its own table (anything else is dropped), and the engine
+# sizes its pinned RAM from the machine's physical memory, not from llm.service's MemoryMax. So the model's
+# ARGS (e.g. --ram-budget-mib, --ple-io) reach the engine through here: one flag or value per line in
+# STRATA_Q4_EXTRA, appended to the --serve start only (the server's --info/--features probes get nothing).
+# The file is named strata-q4-lite because the server recognises the Qwen4 engine by that name.
+: "${STRATA_Q4_EXE:?STRATA_Q4_EXE is not set (llm sets it)}"
+for a in "$@"; do
+  if [ "$a" = --serve ]; then
+    extra=()
+    [ -n "${STRATA_Q4_EXTRA-}" ] && mapfile -t extra <<<"$STRATA_Q4_EXTRA"
+    exec "$STRATA_Q4_EXE" "$@" "${extra[@]}"
+  fi
+done
+exec "$STRATA_Q4_EXE" "$@"

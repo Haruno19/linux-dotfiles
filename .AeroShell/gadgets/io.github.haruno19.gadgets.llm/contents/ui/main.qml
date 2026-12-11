@@ -8,7 +8,8 @@
  * Each row: the model's name, then its state, size and engine (llama.cpp or
  * strata), so two builds of one model can be told apart.
  *
- * Data: `llm list` for the catalogue, ../code/status.sh every few seconds.
+ * Data: `llm list --gadget` for the models (the ones enabled in ~/dotfiles/llm/gadget.conf,
+ * re-read every 5 minutes), ../code/status.sh every few seconds.
  */
 import QtQuick
 import QtQuick.Effects
@@ -42,7 +43,7 @@ PlasmoidItem {
     readonly property string fontFamily: "Segoe UI"
 
     readonly property string statusCmd: "bash '" + decodeURIComponent(Qt.resolvedUrl("../code/status.sh").toString().replace(/^file:\/\//, "")) + "'"
-    readonly property string listCmd: "llm list"
+    readonly property string listCmd: "llm list --gadget"
 
     // [{ id, name, size, engine }]
     property var models: []

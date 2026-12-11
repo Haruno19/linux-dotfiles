@@ -329,8 +329,8 @@ VTP's Windows Sidebar (docked on the right) holds ten gadgets of our own, in
   failed, pulsing amber running, gray none) and a tag (review, draft, approved, changes).
   Clicking one opens it in the browser; a status bar has the counts and a refresh button.
   `code/prs.py` runs one `gh api graphql` query every 5 minutes, with `gh`'s own sign-in.
-- **Local Models** (`io.github.haruno19.gadgets.llm`): the `llm` catalogue (`llm list`)
-  with a status light per model: gray off, pulsing amber loading, green ready, pulsing
+- **Local Models** (`io.github.haruno19.gadgets.llm`): the models enabled in
+  `llm/gadget.conf` (`llm list --gadget`; one id per line, `#` hides one) with a status light per model: gray off, pulsing amber loading, green ready, pulsing
   blue generating ("on the LAN" in network mode). Hovering a model shows ▶ to load it
   (`llm serve`, which unloads the current one; right-click it to serve on the LAN) or ■
   to unload it (`llm stop`). Its `code/status.sh` reads the unit, the `llm` state file
@@ -431,13 +431,14 @@ next login. By hand: `yay -S --rebuild --answerclean All inputactions-kwin`.
 ## Local LLM server (`llm`)
 
 `llm/llm` manages a local model server on the RX 5700 XT. The engine is set per model (`ENGINE=` in its `model.conf`):
-llama.cpp (AUR `llama.cpp-vulkan-bin`, Vulkan) or Strata (HIP on ROCm 7.14, built by `llm/engines/strata/build.sh`).
+llama.cpp (AUR `llama.cpp-vulkan-bin`, Vulkan) or Strata (HIP on ROCm 7.14, built by `llm/engines/strata/build.sh`;
+its Inkling engine or its Qwen4 engine, `STRATA_ENGINE=`).
 It serves one model at a time through the systemd user unit `.config/systemd/user/llm.service`.
 That unit is stowed but never enabled, so nothing loads at login. The API is at
 `http://127.0.0.1:11434/v1`; `/v1/responses` and `/v1/chat/completions` are both there.
 
 ```
-llm list                        models, size, engine, context default/max (* = loaded)
+llm list [--gadget]             models, size, engine, context default/max (* = loaded); --gadget: gadget.conf's
 llm serve <model> [network] [--vision] [--max-ctx] [engine flags]
 llm serve | stop | status | logs [-f]
 ```
@@ -445,7 +446,7 @@ llm serve | stop | status | logs [-f]
 - `network` listens on 0.0.0.0 (`http://navi.local:11434/v1`). Put keys in `~/.config/llm/api-key` to require one.
 - **Model configs:** `llm/models/<org>/<name>/model.conf`, tracked in git. Each holds tuned flags and context limits;
   the format is in `llm/README.md`.
-- **Weights:** stay on the data disk, at `/mnt/NVME/models/<org>/<name>/*.gguf`.
+- **Weights:** stay on the data disk, at `/mnt/NVME/models/<org>/<name>/` (`.gguf` or `.strata`).
 - Links on a new install:
 
 ```bash
