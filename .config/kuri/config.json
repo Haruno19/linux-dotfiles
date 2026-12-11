@@ -18,7 +18,7 @@
       format: "open-responses",
       baseURL: "http://localhost:11434/v1",
       discoverModels: true,
-      models: [{ id: "qwen/qwen3.5-9b", contextWindow: 64000 },{ id: "prism-ml/ternary-bonsai-2.5-27b", contextWindow: 32768 },{ id: "thinkingmachines/inkling-2-mini", contextWindow: 32768 },{ id: "thinkingmachines/inkling-2-mini-sq10", contextWindow: 32768 }],
+      models: [{ id: "qwen/qwen3.5-9b", contextWindow: 64000 },{ id: "prism-ml/ternary-bonsai-2.5-27b", contextWindow: 32768 },{ id: "thinkingmachines/inkling-2-mini", contextWindow: 32768 },{ id: "thinkingmachines/inkling-2-mini-sq10", contextWindow: 32768 },{ id: "qwen/qwen4-35b-a3b-compact-abliterated", contextWindow: 32768 }],
     },
 
     // ollama: {
