@@ -1,0 +1,16 @@
+[Unit]
+Description=Keep 8BitDo 2.4G controller polled (/dev/input/%I)
+# Started by 71-8bitdo-keepalive.rules; stops when the controller goes away
+BindsTo=dev-input-%i.device
+After=dev-input-%i.device
+
+[Service]
+# Just hold the event node open, which makes xpad keep polling the dongle
+ExecStart=/bin/sh -c 'exec sleep infinity < /dev/input/%I'
+DevicePolicy=closed
+DeviceAllow=/dev/input/%I r
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

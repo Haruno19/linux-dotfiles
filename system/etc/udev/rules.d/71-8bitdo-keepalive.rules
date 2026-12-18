@@ -1,0 +1,5 @@
+# 8BitDo Ultimate 2.4G dongle in XInput mode (2dc8:3106, driven by xpad):
+# xpad only polls the controller while its event node is open, and if nobody
+# polls it the dongle gives up after ~5 s and falls back to idle (2dc8:3109).
+# Steam keeps it alive by holding the node open; this does the same.
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="2dc8", ATTRS{idProduct}=="3106", TAG+="systemd", ENV{SYSTEMD_WANTS}+="8bitdo-keepalive@%k.service"

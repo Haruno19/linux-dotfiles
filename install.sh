@@ -4,7 +4,7 @@
 #   ./install.sh            fetch the pinned VTP source (first run), then stow into ~
 #                           (dry run first; stops on conflicts)
 #   ./install.sh --system   also install the system/ files with sudo (pacman hold,
-#                           login screen settings, Wayland greeter)
+#                           login screen settings, Wayland greeter, 8BitDo keepalive)
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -48,4 +48,9 @@ sudo install -Dm644 system/usr/share/sddm/themes/vista-theme-mod/theme.conf.user
     /usr/share/sddm/themes/vista-theme-mod/theme.conf.user
 # SDDM greeter on KWin Wayland (no monitor blackout at login) + display settings sync
 sudo sh system/sddm-wayland-greeter.sh on
+# 8BitDo 2.4G dongle: hold the controller open so it doesn't drop without Steam
+sudo install -Dm644 system/etc/udev/rules.d/71-8bitdo-keepalive.rules /etc/udev/rules.d/71-8bitdo-keepalive.rules
+sudo install -Dm644 system/etc/systemd/system/8bitdo-keepalive@.service /etc/systemd/system/8bitdo-keepalive@.service
+sudo systemctl daemon-reload
+sudo udevadm control --reload
 echo "System files installed."
