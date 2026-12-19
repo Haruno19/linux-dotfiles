@@ -5,11 +5,11 @@
  *
  * Month view
  *   arrows / mouse wheel   previous or next month
- *   click the title        back to the current month
+ *   click the title        open Vista Calendar at that month
  *   click a day            that day in the day view
  * Day view
  *   arrows / mouse wheel   previous or next day
- *   click the weekday bar  back to today
+ *   click the weekday bar  open Vista Calendar at that day
  *   click the page         the month view of that day's month
  */
 import QtQuick
@@ -17,6 +17,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 
 import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
@@ -69,9 +70,21 @@ PlasmoidItem {
         shown = new Date(day.getFullYear(), day.getMonth(), 1);
         Plasmoid.configuration.dayView = false;
     }
-    function goToday(): void {
-        day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        shown = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // Vista Calendar (~/Code/Github/Vista-Calendar, installed in ~/.local/bin).
+    // A running window is reused: it just moves to the date.
+    function openApp(date: date, view: string): void {
+        const iso = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0")
+                    + "-" + String(date.getDate()).padStart(2, "0");
+        launcher.connectSource("setsid -f \"$HOME/.local/bin/vista-calendar\" --date " + iso
+                               + " --view " + view + " >/dev/null 2>&1");
+    }
+
+    P5Support.DataSource {
+        id: launcher
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => disconnectSource(source)
     }
 
     readonly property int firstDay: 1                       // the week starts on Monday (0 = Sunday)
@@ -162,6 +175,12 @@ PlasmoidItem {
                 anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 4 }
                 height: 20
 
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.openApp(root.showingCurrentMonth ? root.today : root.shown, "month")
+                }
+
                 Arrow { anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter } pointsLeft: true; onClicked: root.moveMonth(-1) }
                 Arrow { anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } pointsLeft: false; onClicked: root.moveMonth(1) }
 
@@ -179,8 +198,8 @@ PlasmoidItem {
                         anchors.fill: parent
                         anchors.margins: -3
                         hoverEnabled: true
-                        cursorShape: root.showingCurrentMonth ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        onClicked: root.goToday()
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.openApp(root.showingCurrentMonth ? root.today : root.shown, "month")
                     }
                 }
             }
@@ -298,6 +317,12 @@ PlasmoidItem {
                 height: 22
                 radius: 3
 
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.openApp(root.day, "day")
+                }
+
                 Arrow { anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter } pointsLeft: true; light: true; onClicked: root.moveDay(-1) }
                 Arrow { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } pointsLeft: false; light: true; onClicked: root.moveDay(1) }
 
@@ -317,8 +342,8 @@ PlasmoidItem {
                         anchors.fill: parent
                         anchors.margins: -3
                         hoverEnabled: true
-                        cursorShape: root.showingToday ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        onClicked: root.goToday()
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.openApp(root.day, "day")
                     }
                 }
             }
