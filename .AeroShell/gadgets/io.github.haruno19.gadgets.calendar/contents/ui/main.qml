@@ -73,6 +73,28 @@ PlasmoidItem {
 
     // Vista Calendar (~/Code/Github/Vista-Calendar, installed in ~/.local/bin).
     // A running window is reused: it just moves to the date.
+    // one step per wheel notch or per touchpad swipe, either axis (up/left = back)
+    property real wheelAcc: 0
+    property bool wheelSwipeUsed: false
+    property double wheelLast: 0
+    function wheelStep(wheel) {
+        const d = wheel.angleDelta
+        const delta = Math.abs(d.x) > Math.abs(d.y) ? d.x : d.y
+        const now = Date.now()
+        if (now - wheelLast > 250) { wheelAcc = 0; wheelSwipeUsed = false }
+        wheelLast = now
+        const touchpad = wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0
+        if (touchpad && wheelSwipeUsed)
+            return 0
+        wheelAcc += delta
+        if (Math.abs(wheelAcc) < (touchpad ? 160 : 120))
+            return 0
+        const step = wheelAcc > 0 ? -1 : 1
+        wheelAcc = 0
+        wheelSwipeUsed = touchpad
+        return step
+    }
+
     function openApp(date: date, view: string): void {
         const iso = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0")
                     + "-" + String(date.getDate()).padStart(2, "0");
@@ -166,7 +188,7 @@ PlasmoidItem {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.NoButton
-                onWheel: wheel => root.moveMonth(wheel.angleDelta.y > 0 ? -1 : 1)
+                onWheel: wheel => { const s = root.wheelStep(wheel); if (s) root.moveMonth(s) }
             }
 
             // month title and arrows
@@ -307,7 +329,7 @@ PlasmoidItem {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.openMonth()
-                onWheel: wheel => root.moveDay(wheel.angleDelta.y > 0 ? -1 : 1)
+                onWheel: wheel => { const s = root.wheelStep(wheel); if (s) root.moveDay(s) }
             }
 
             // weekday bar
