@@ -71,7 +71,7 @@ PlasmoidItem {
         Plasmoid.configuration.dayView = false;
     }
 
-    // Vista Calendar (~/Code/Github/Vista-Calendar, installed in ~/.local/bin).
+    // Vista Calendar (~/Code/GitHub/Vista-Calendar, installed in ~/.local/bin).
     // A running window is reused: it just moves to the date.
     // one step per wheel notch or per touchpad swipe, either axis (up/left = back)
     property real wheelAcc: 0
