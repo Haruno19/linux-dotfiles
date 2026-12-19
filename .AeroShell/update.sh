@@ -72,7 +72,7 @@ offer_vtp_update() {
     printf '\n\e[1;33m'
     printf '  ##################################################################\n'
     printf '  #                                                                #\n'
-    printf '  #   VISTATHEMEPLASMA UPDATE AVAILABLE  (this is not pacman)      #\n'
+    printf '  #   VISTATHEMEPLASMA UPDATE AVAILABLE                            #\n'
     printf '  #                                                                #\n'
     printf '  ##################################################################\e[0m\n'
     [ -n "$why" ] && printf '\n  %s\n' "$why"
@@ -272,7 +272,20 @@ fi
 # 4. Upgrade with the hold lifted (temporary pacman.conf without the Include line)
 tmpconf=$(mktemp)
 grep -vF "Include = $HOLD_CONF" /etc/pacman.conf > "$tmpconf"
-sudo pacman --config "$tmpconf" -Su
+# VTP's patched libplasma can be versioned ahead of Arch's (its libPlasma.so.6.8.4
+# while Arch still had 6.8.3). Those files belong to no package, so when Arch's
+# libplasma catches up and ships the same paths, pacman refuses with "exists in
+# filesystem". Let it overwrite them: the rebuild below installs VTP's again.
+# (Paths as arguments: `pacman -Qo -` stops reading stdin early.)
+overwrite=()
+lp_manifest="$VTP/manifest/libplasma_install_manifest.txt"
+if [ -f "$lp_manifest" ]; then
+    while IFS= read -r f; do
+        overwrite+=(--overwrite "$f")
+    done < <(xargs -a "$lp_manifest" -d '\n' sh -c 'LC_ALL=C pacman -Qo -- "$@" 2>&1 >/dev/null' _ \
+             | sed -n 's/^error: No package owns //p')
+fi
+sudo pacman --config "$tmpconf" -Su "${overwrite[@]}"
 rc=$?
 rm -f "$tmpconf"
 [ $rc -eq 0 ] || exit 1
