@@ -1,11 +1,12 @@
 /*
  * Gmail gadget for the VistaThemePlasma Windows Sidebar: the newest mails in
  * the inbox (at most 5), subject over sender, unread ones in bold. Click one
- * to open it in Gmail in the default browser. A status bar at the bottom has
- * the unread count and a refresh button. Read-only: nothing is marked as read.
+ * to open it in Vista Mail if that's installed, else in Gmail in the default
+ * browser. A status bar at the bottom has the unread count and a refresh
+ * button. Read-only: nothing is marked as read.
  *
- * Data: ../code/unread.py every 2 minutes (IMAP with an app password from
- * ~/.config/gmail-gadget/credentials).
+ * Data: ../code/unread.py every 2 minutes (IMAP with Vista Mail's app password,
+ * or the one in ~/.config/gmail-gadget/credentials).
  */
 import QtQuick
 import QtQuick.Effects
@@ -42,7 +43,7 @@ PlasmoidItem {
 
     readonly property string fetchCmd: "python3 -I '" + decodeURIComponent(Qt.resolvedUrl("../code/unread.py").toString().replace(/^file:\/\//, "")) + "'"
 
-    // [{ subject, from, unread, url }], newest first
+    // [{ subject, from, unread, url, gmid }], newest first
     property var mails: []
     property int unread: 0
     property bool loaded: false
@@ -95,9 +96,37 @@ PlasmoidItem {
         onTriggered: root.refresh()
     }
 
-    function open(url: string): void {
-        Qt.openUrlExternally(url);
-        soonTimer.restart();
+    // Vista Mail when it's installed (--open with Gmail's message id, or just
+    // the app for the inbox), else the Gmail page in the browser. Whether it's
+    // installed is checked at each click: exit 3 means no.
+    readonly property string appCmd: 'exe=$(command -v vista-mail || echo "$HOME/.local/bin/vista-mail"); '
+                                     + '[ -x "$exe" ] || exit 3; setsid -f "$exe"'
+    property var fallbackUrls: ({})
+
+    function open(url: string, gmid: string): void {
+        if (!/^[0-9]+$/.test(gmid))      // it goes into a shell command
+            gmid = "";
+        const cmd = appCmd + (gmid ? " --open " + gmid : "") + " >/dev/null 2>&1";
+        fallbackUrls[cmd] = url;
+        launcher.connectSource(cmd);
+    }
+
+    P5Support.DataSource {
+        id: launcher
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            const url = root.fallbackUrls[source];
+            delete root.fallbackUrls[source];
+            if (data["exit code"] === 3 && url) {
+                Qt.openUrlExternally(url);
+                soonTimer.interval = 45000;     // the browser marks it read when the page loads
+            } else {
+                soonTimer.interval = 8000;      // Vista Mail marks it read right away
+            }
+            soonTimer.restart();
+        }
     }
 
     fullRepresentation: Item {
@@ -164,7 +193,7 @@ PlasmoidItem {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.open(row.modelData.url)
+                        onClicked: root.open(row.modelData.url, row.modelData.gmid || "")
                     }
                 }
             }
@@ -189,7 +218,7 @@ PlasmoidItem {
                     anchors.fill: parent
                     enabled: root.loaded && root.error === ""
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: root.open("https://mail.google.com/mail/")
+                    onClicked: root.open("https://mail.google.com/mail/", "")
                 }
             }
         }
