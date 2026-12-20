@@ -60,6 +60,7 @@ loginEnabled=false
 logoutEnabled=false
 maximizeEnabled=false
 scaleEnabled=false
+shakecursorEnabled=false
 smodglowEnabled=true
 smodpeekeffectEnabled=true
 squashEnabled=false

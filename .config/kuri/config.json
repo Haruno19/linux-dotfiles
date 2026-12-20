@@ -3,7 +3,7 @@
 {
   // "<provider>/<model>". Everything after the first slash is the model id.
   // llama.cpp's llama-server answers with the model it loaded, whatever the id.
-  defaultModel: "local/qwen/qwen3.5-9b",
+  defaultModel: "local/qwen/qwen4-35b-a3b-compact-abliterated",
 
   // A small, fast model for compaction summaries. Without it, the conversation's own model writes them.
   // utilityModel: "local/default",
