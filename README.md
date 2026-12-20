@@ -431,6 +431,29 @@ The plugin is built against the exact KWin version, so `update.sh` rebuilds it (
 clean build dir) right after it upgrades the held Plasma packages; it loads again at the
 next login. By hand: `yay -S --rebuild --answerclean All inputactions-kwin`.
 
+## Accent popup (fcitx5)
+
+Holding a letter (e.g. `e`) shows a popup of accented variants, like macOS. It's fcitx5's
+keyboard engine (`fcitx5` + `fcitx5-qt`), started by KWin as the virtual keyboard
+(`kwinrc` `[Wayland] InputMethod=`, set in System Settings → Keyboard → Virtual Keyboard).
+The only input method is `keyboard-us` (`.config/fcitx5/profile`).
+
+- **Picking:** `1`–`9` pick a variant; space or Tab move the highlight forward (Shift+Tab
+  back), and the next key you type commits it. Backspace cancels back to the plain letter.
+- **`.config/fcitx5/conf/keyboard.conf`:** `EnableLongPress=True`, plus `Choose Modifier=None`.
+  The default is Alt, which makes a plain digit cancel the popup and type itself ("e1").
+  Konsole is on fcitx5's default long-press blocklist.
+- **Look:** `.config/fcitx5/conf/classicui.conf` selects the `Vista` theme
+  (`.local/share/fcitx5/themes/Vista/`), Segoe UI 11. It's a Vista tooltip box with the
+  Explorer selection highlight from VTP's `viewitem.svg`. `panel.png` and `highlight.png`
+  are rendered from `assets/fcitx5-vista/*.svg`:
+  `rsvg-convert assets/fcitx5-vista/panel.svg -o .local/share/fcitx5/themes/Vista/panel.png`.
+- **Apply an edit without restarting:**
+  `dbus-send --session --dest=org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1.ReloadAddonConfig string:keyboard`
+  (or `string:classicui`). `fcitx5-remote -r` doesn't reload addon settings.
+
+fcitx5 saves through symlinks (it resolves them first), so the stowed files stay links.
+
 ## Local LLM server (`llm`)
 
 `llm/llm` manages a local model server on the RX 5700 XT. The engine is set per model (`ENGINE=` in its `model.conf`):

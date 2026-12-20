@@ -4,7 +4,9 @@ heroic-games-launcher-bin
 inputactions-kwin
 kwin-effects-better-blur-dx-git
 llama.cpp-vulkan-bin
+outlook-for-linux-bin
 spotify
+teams-for-linux-bin
 ttf-osaka-sans-serif
 ttf-segoe-ui-variable
 visual-studio-code-bin
