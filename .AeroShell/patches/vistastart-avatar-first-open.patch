@@ -1,8 +1,8 @@
 diff --git a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
-index d13712f4..e107fbd3
+index d13712f4..a09ada95 100755
 --- a/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
 +++ b/plasma/plasmoids/io.gitgud.catpswin56.vistastart/contents/ui/MenuRepresentation.qml
-@@ -106,9 +106,22 @@ PlasmaCore.Dialog {
+@@ -106,9 +106,25 @@ PlasmaCore.Dialog {
  	function setFloatingAvatarPosition()  {
  		// It's at this point where everything actually gets properly initialized and we don't have to worry about
  		// random unpredictable values, so we can safely allow the popup icon to show up.
@@ -22,13 +22,16 @@ index d13712f4..e107fbd3
 +		// the avatar slid in from the top-left corner. From the second open on, the size
 +		// is known, so the first position is already the right one. The wrong ones have
 +		// the menu 1 px tall, above the screen, or as tall as the whole available area.
++		// Since Plasma 6.8.4 there's one more: the menu 901 px tall at y=149 (shorter than the
++		// screen and on it) before its layout has run, with the side panel still at x=-144.
++		// The side panel being inside the menu is what tells the layout is done.
 +		if (root.height > 1 && root.height < Plasmoid.containment.availableScreenRect.height
-+				&& root.y >= kicker.screenGeometry.y)
++				&& root.y >= kicker.screenGeometry.y && sidePanel.x >= 0)
 +			firstTimePopup = true;
  	}
  
      onVisibleChanged: {
-@@ -281,7 +294,8 @@ PlasmaCore.Dialog {
+@@ -281,7 +297,8 @@ PlasmaCore.Dialog {
  				title: "aeroshell-floatingavatar"
  				backgroundHints: PlasmaCore.Types.NoBackground // To prevent the dialog background SVG from being rendered, we want a fully transparent window.
  
