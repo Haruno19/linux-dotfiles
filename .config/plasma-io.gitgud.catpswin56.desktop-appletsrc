@@ -168,9 +168,6 @@ wallpaperplugin=org.kde.image
 immutability=1
 plugin=io.github.haruno19.gadgets.calendar
 
-[Containments][25][Applets][26][Applets][27][Configuration][General]
-dayView=true
-
 [Containments][25][Applets][26][Applets][28]
 immutability=1
 plugin=io.github.haruno19.gadgets.sysmon
