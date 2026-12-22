@@ -23,8 +23,8 @@ immutability=1
 plugin=io.gitgud.catpswin56.vistastart
 
 [Containments][2][Applets][22][Configuration]
-popupHeight=0
-popupWidth=0
+popupHeight=391
+popupWidth=411
 
 [Containments][2][Applets][22][Configuration][ConfigDialog]
 DialogHeight=540
@@ -174,13 +174,6 @@ dayView=true
 [Containments][25][Applets][26][Applets][28]
 immutability=1
 plugin=io.github.haruno19.gadgets.sysmon
-
-[Containments][25][Applets][26][Applets][29]
-immutability=1
-plugin=io.github.haruno19.gadgets.network
-
-[Containments][25][Applets][26][Applets][29][Configuration][General]
-showGraph=false
 
 [Containments][25][Applets][26][Applets][30]
 immutability=1
