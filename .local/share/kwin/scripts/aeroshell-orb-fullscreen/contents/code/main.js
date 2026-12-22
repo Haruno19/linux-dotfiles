@@ -57,21 +57,28 @@ let attempts = 0;
 const restore = new QTimer();
 restore.singleShot = true;
 restore.interval = 500;
-restore.timeout.connect(function () { stickOutOrb(true); ensure.start(); });
+restore.timeout.connect(function () { log("orb: stickOutOrb on"); stickOutOrb(true); watchStart(); });
 
-// The "on" call is lost when plasmashell restarts (or is still starting) in
-// those 500 ms, which leaves stickOutOrb off: the orb is then drawn inside the
-// panel, cut to its height. Keep turning it back on until an orb exists.
-let ensureTries = 0;
-const ensure = new QTimer();
-ensure.singleShot = true;
-ensure.interval = 3000;
-ensure.timeout.connect(function () {
-    if (orbs().length > 0) { ensureTries = 0; return; }
-    if (++ensureTries > 10) { ensureTries = 0; return; }
+function log(msg) { print("aeroshell-orb: " + msg); }
+
+// The "on" call can get lost while plasmashell is still starting (or restarts),
+// which leaves stickOutOrb off: no floating orb, the orb is drawn inside the
+// panel and cut to its height. For two minutes after the panel appears or a
+// recreate, check every 5 s and turn it back on whenever no orb exists.
+let watchUntil = 0;
+const watchdog = new QTimer();
+watchdog.singleShot = false;
+watchdog.interval = 5000;
+watchdog.timeout.connect(function () {
+    if (Date.now() > watchUntil) { watchdog.stop(); return; }
+    if (orbs().length > 0 || restore.active || afterPanel.active) return;
+    log("orb: none found, turning stickOutOrb back on");
     stickOutOrb(true);
-    ensure.start();
 });
+function watchStart() {
+    watchUntil = Date.now() + 120000;
+    if (!watchdog.active) watchdog.start();
+}
 
 // Wait for things to settle (a new orb is created at 0,0 and moved a moment
 // later), then fix only if an orb is still out of place.
@@ -85,6 +92,7 @@ settle.timeout.connect(function () {
     if (attempts >= 3) return;                  // don't loop if plasmashell keeps failing
     attempts++;
     lastFix = now;
+    log("orb: misplaced, recreating it");
     stickOutOrb(false);
     restore.start();
 });
@@ -102,7 +110,8 @@ const afterPanel = new QTimer();
 afterPanel.singleShot = true;
 afterPanel.interval = 3000;
 afterPanel.timeout.connect(function () {
-    if (orbs().length === 0) return;
+    if (orbs().length === 0) { watchStart(); return; }
+    log("orb: recreating it after the panel appeared");
     stickOutOrb(false);
     restore.start();
 });
