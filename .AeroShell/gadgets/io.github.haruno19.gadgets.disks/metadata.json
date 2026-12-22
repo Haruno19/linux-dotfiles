@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "System Information",
+        "Description": "Mounted disks and their free space, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "drive-harddisk",
+        "Id": "io.github.haruno19.gadgets.disks",
+        "License": "GPL-2.0+",
+        "Name": "Disks"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

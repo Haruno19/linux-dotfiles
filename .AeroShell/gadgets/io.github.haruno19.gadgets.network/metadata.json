@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "System Information",
+        "Description": "Network speed with a graph, wifi signal and ping, for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "network-wireless",
+        "Id": "io.github.haruno19.gadgets.network",
+        "License": "GPL-2.0+",
+        "Name": "Network"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,39 @@
+diff --git a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml
+index 669acbe0..fb6a9fb6 100644
+--- a/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml
++++ b/plasma/plasmoids/io.gitgud.catpswin56.sidebar/contents/ui/main.qml
+@@ -326,6 +326,34 @@ ContainmentItem {
+         }
+     }
+ 
++    // AeroShell dotfiles patch: the sidebar is a layer-shell surface on one output.
++    // When that output goes away (the monitor disconnects while the PC sleeps), the
++    // compositor closes the surface and Qt hides the window, and nothing showed it
++    // again once the monitor was back. Show it again whenever it ends up hidden
++    // while it should be open, as soon as there's a screen to put it on.
++    Connections {
++        target: window
++
++        function onVisibleChanged() {
++            if(!window.visible) reshowTimer.restart();
++        }
++    }
++    Timer {
++        id: reshowTimer
++
++        interval: 1000
++        onTriggered: {
++            // hidden on purpose: collapsed, edit mode, or already back (configureWindow()
++            // hides and re-shows it to apply the layer-shell settings)
++            if(window.visible || root.sidebarCollapsed || Plasmoid.containment.corona.editMode) return;
++            if(Qt.application.screens.length === 0) {
++                restart();
++                return;
++            }
++            window.visible = true;
++        }
++    }
++
+     ExitDialog { id: exitDialog }
+ 
+     SidebarWindow {

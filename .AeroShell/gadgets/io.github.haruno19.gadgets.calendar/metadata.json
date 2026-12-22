@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Haruno19" } ],
+        "Category": "Date and Time",
+        "Description": "A month calendar gadget for the Windows Sidebar",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "x-office-calendar",
+        "Id": "io.github.haruno19.gadgets.calendar",
+        "License": "GPL-2.0+",
+        "Name": "Calendar"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
